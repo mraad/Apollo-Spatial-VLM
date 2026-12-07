@@ -1,6 +1,6 @@
 # Apollo Spatial VLM
 
-Version **0.2.1** (also reported by `/healthz` and `/openapi.json`).
+Version **0.3.0** (also reported by `/healthz` and `/openapi.json`).
 
 ![Apollo Spatial VLM: the Sydney Opera House located by Qwen3.6, lifted to 3D with Depth Anything 3 and shown as Gaussian splats](media/apollo-demo.png)
 
@@ -176,6 +176,10 @@ If you started the demo in tmux too, stop its session separately. These commands
    - the 3D point cloud
    - labeled 3D targets
    - the camera frustum and guide vectors
+
+### Changes in 0.3.0
+
+- Two-view localization research: proposal in `docs/two-view-localization.md`, CPU-only experiment `eval/two_view_localization.py` with 10 tests, and saved results in `eval/results/two-view-localization.json`. The demo still accepts one image.
 
 ### Changes in 0.2.1
 
