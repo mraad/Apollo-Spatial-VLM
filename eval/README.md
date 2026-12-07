@@ -64,7 +64,7 @@ Findings:
 Findings:
 - **MoGe-3 ViT-L is the stronger metric depth model.** On full frames it gets δ1 0.53 vs 0.12 for DA3 and nearly correct scale (0.91, and 1.00 outdoors). It also has the better shape (aligned AbsRel 0.216 vs 0.303), mostly outdoors. DA3METRIC underestimates distance by about 28% even when the field of view is right.
 - **Knowing the true focal length matters most.** With the 60° guess on a 32° view, DA3 collapses (δ1 0.03, depths at 0.39×). Given the true focal length it recovers to δ1 0.31, on par with MoGe-3. This supports the EXIF idea in `docs/exif-geolocation.md`.
-- **MoGe-3's field-of-view estimate is good outdoors but weak indoors on crops** (47° predicted for a true 32°). Passing an EXIF field of view to MoGe (`fov_x`) is untested.
+- **MoGe-3's field-of-view estimate is good outdoors but weak indoors on crops** (47° predicted for a true 32°). Passing the true field of view (`fov_x`) fixes crops but hurts full frames; see [MoGe-3 L given the true field of view](#moge-3-l-given-the-true-field-of-view-2026-12-07-spark1).
 - **ViT-G adds nothing over ViT-L** and is 2.2× slower.
 - **Harbour bridge (SOH sample):** DA3 puts it at 18.48 m with either focal length. MoGe-3 marks it invalid (no depth) rather than guessing.
 
@@ -94,7 +94,31 @@ Findings:
 - **Scale is the largest error, but less dominant on DIODE than in the paper.** A per-frame scale fix recovers 81–85% of failures (paper: 98.3%). Only 47–58% of failures have intact structure (paper: 78.8%); the rest pass after rescaling but with mediocre shape.
 - **Indoors it is almost only scale:** structure failures are 0.6–0.9% indoors for all models (full frames), while 56–92% of indoor frames fail on metric depth. Outdoors, 21–29% of frames also fail on structure.
 - **The true focal length fixes DA3 on crops** (failures 0.997 → 0.751; median |log s| 0.99 → 0.30). On full frames, where the 60° guess was already right, DA3 still fails 94% of frames. Its scale ratio averages 0.73 (a ~27% underestimate), but not every failure is underestimation: of the 726 true-focal failures, 125 still fail after rescaling and 46 have a scale ratio ≥ 1.
-- A known-length anchor (to-do L3) would address the scale part; the outdoor structure failures need a better model or a second view. MoGe-3 with an EXIF/true field of view is still untested (to-do L1); the paper reports intrinsics cut MoGe-3 failures from 23.8% to 7.7%.
+- A known-length anchor (to-do L3) would address the scale part; the outdoor structure failures need a better model or a second view. MoGe-3 with the true field of view is measured in the next section: it helps on crops and hurts on full frames.
+
+## MoGe-3 L given the true field of view (2026-12-07, spark1)
+
+To-do L1: does passing the field of view to MoGe-3 (`fov_x`, which the demo does when an upload has EXIF) fix its scale? Run: `depth_eval.py --model moge3-l-gt-focal` on all 771 DIODE val frames, on spark1 (DGX Spark, GB10). The "true" FOV comes from the mean of DIODE's fx and fy, the same focal length as `da3-gt-focal`. That is 58.9° horizontal on full frames (fx alone gives 60.0°) and 31.5° on the centre crops (32.2°).
+
+**Platform check:** spark1 reran the plain `moge3-l` baseline ([`depth-moge3-l-spark1.json`](results/depth-moge3-l-spark1.json)). Against gc1's saved rows, the per-frame scale ratio differs by a median of 0.015% (99th percentile 0.15%), and every summary metric matches to four decimals. MoGe-3 L in fp32 took 0.75 s per frame on GB10 vs 0.16 s on the RTX PRO 6000.
+
+| Model | View | AbsRel | δ1 | Scale | Fail | Fixable by rescale | Intact structure | Median \|log s\| | FOV used |
+|---|---|---|---|---|---|---|---|---|---|
+| MoGe-3 L, own FOV | full 60° | **0.332** | **0.529** | **0.911** | **0.453** | 0.373 | 0.250 | **0.177** | 53.9° (estimated) |
+| MoGe-3 L + true FOV | full 60° | 0.349 | 0.351 | 0.837 | 0.697 | 0.599 | 0.355 | 0.247 | 58.9° (given) |
+| DA3 + true focal | full 60° | 0.480 | 0.136 | 0.735 | 0.942 | 0.779 | 0.486 | 0.367 | 58.9° (given) |
+| MoGe-3 L, own FOV | crop 32° | 0.454 | 0.247 | 0.748 | 0.792 | 0.677 | 0.370 | 0.396 | 40.3° (estimated) |
+| MoGe-3 L + true FOV | crop 32° | **0.396** | **0.405** | **0.915** | **0.629** | 0.524 | 0.302 | **0.256** | 31.5° (given) |
+| DA3 + true focal | crop 32° | 0.428 | 0.305 | 0.800 | 0.751 | 0.608 | 0.355 | 0.295 | 31.5° (given) |
+
+Indoors on crops, the true FOV cuts MoGe-3 failures from 0.908 to 0.566 (δ1 0.108 → 0.432); outdoors only from 0.709 to 0.675.
+
+Findings:
+- **The true FOV helps when MoGe's own estimate is wrong.** On crops, MoGe guessed 40.3° for a 32.2° view (47° indoors). Given the right FOV, it becomes the best model on crops: scale 0.75 → 0.92, failures 0.79 → 0.63.
+- **On full frames it hurts.** MoGe's own estimate (53.9°) is narrower than the truth, which lengthens its depths and hides a scale bias. Given ~59°, its scale falls from 0.91 to 0.84 and failures rise from 0.45 to 0.70. Passing fx's exact 60.0° would widen the FOV slightly more, so it would likely not help.
+- **This contradicts the paper's everyday-scene result** (intrinsics cut MoGe-3 failures from 23.8% to 7.7%). DIODE is one dataset, with a camera whose fx and fy differ by 4.5%; the full-frame effect may be specific to it.
+- **Scale bias remains either way:** even with the right FOV, MoGe-3 reads 8–16% short on DIODE. A known-length anchor (to-do L3) corrects that regardless of where the FOV comes from.
+- **Demo behaviour is unchanged.** The demo keeps passing an EXIF FOV to MoGe: phone photos with EXIF are usually full frames, where this test saw a loss, but the evidence is one dataset against the paper's seven. Revisit if a second dataset agrees.
 
 ## CUDA graphs (2026-10-14)
 
@@ -122,7 +146,7 @@ No accuracy cost at this sample size (±4%), 31 GB of weights instead of 56 GB. 
 
 1. **VLM:** Qwen3.6-27B follows the demo format more reliably; the demo already sends `enable_thinking: false`. FP8 is faster on Blackwell. Molmo2-8B has a dedicated prompt/parser path and is the tested choice on Orin. Configure endpoints explicitly; the setup default remains Qwen3-VL-8B.
 2. **Depth:** MoGe-3 ViT-L is available on Linux/CUDA with `WITH_MOGE=1 ./setup.sh`; select it in the page or set `DEPTH_MODEL=moge3-l`. DA3 remains the default and the macOS path. ViT-G is also available but did not improve these aggregate accuracy scores.
-3. **Field of view:** the demo uses EXIF focal length when available for either depth model. The benchmark above did not test passing EXIF FOV into MoGe.
+3. **Field of view:** the demo uses EXIF focal length when available for either depth model. Passing the true FOV into MoGe helped on crops and hurt on full frames (DIODE only); see the section above.
 
 ## Caveats
 
@@ -145,6 +169,7 @@ ENFORCE_EAGER=1 eval/serve.sh 2 8013 molmo2-8b allenai/Molmo2-8B --max-num-batch
 .venv/bin/python eval/vlm_eval.py --url http://127.0.0.1:8013/v1 --model molmo2-8b --name molmo2-8b --kind molmo
 CUDA_VISIBLE_DEVICES=3 .venv/bin/python eval/depth_eval.py --model da3        # or da3-gt-focal
 .venv/bin/python eval/depth_eval.py --rescore eval/results/depth-da3.json   # recompute a saved summary, no GPU
+CUDA_VISIBLE_DEVICES=3 eval/.venv-moge/bin/python eval/depth_eval.py --model moge3-l-gt-focal   # MoGe-3 L given the true FOV
 uv venv --python 3.12 eval/.venv-moge && uv pip install --python eval/.venv-moge --torch-backend auto torch torchvision git+https://github.com/microsoft/MoGe.git
 CUDA_VISIBLE_DEVICES=3 eval/.venv-moge/bin/python eval/depth_eval.py --model moge3-l   # or moge3-g
 ```
