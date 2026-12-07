@@ -55,6 +55,7 @@ This installs vLLM and writes `.env.vlm` (VLM URL, model, GPU memory share, cont
 `pycolmap` (needed by Depth-Anything-3) has no wheel for Linux aarch64. Build [COLMAP](https://github.com/colmap/colmap) from source with CUDA, GUI and ONNX off, install it, then install pycolmap from the COLMAP repo root and re-run `./setup.sh`. Install the Ubuntu packages from COLMAP's `doc/install.rst`, except Qt, CUDA and MKL; run `apt-get update` first. ONNX must be off: the ONNX Runtime that COLMAP 4.2.1 downloads for aarch64 is incomplete, and DA3 doesn't use it.
 
 ```bash
+sudo mkdir -p /usr/include/opencv4   # Ubuntu's OpenImageIO CMake config expects it (COLMAP doc/install.rst)
 cmake /path/to/colmap/repo -GNinja -DGUI_ENABLED=OFF -DCUDA_ENABLED=OFF -DONNX_ENABLED=OFF \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/path/to/colmap/install
 ninja && ninja install
