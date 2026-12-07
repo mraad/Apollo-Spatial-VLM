@@ -7,6 +7,7 @@ Usage (repo root):
   .venv/bin/python eval/depth_eval.py --model da3            # demo pipeline: 60° FOV guess
   .venv/bin/python eval/depth_eval.py --model da3-gt-focal   # DA3 with the true focal length (what EXIF would give)
   eval/.venv-moge/bin/python eval/depth_eval.py --model moge3-l   # or moge3-g
+  eval/.venv-moge/bin/python eval/depth_eval.py --model moge3-l-gt-focal   # MoGe-3 L given the true FOV (fov_x)
   .venv/bin/python eval/depth_eval.py --rescore eval/results/depth-da3.json   # summary from saved rows
 """
 
@@ -58,7 +59,8 @@ class DA3:
 
 
 class MoGe3:
-    def __init__(self, size: str):
+    def __init__(self, size: str, gt_focal: bool = False):
+        self.gt_focal = gt_focal
         from huggingface_hub import hf_hub_download
         from moge.model.v3 import MoGeModel
 
@@ -67,7 +69,9 @@ class MoGe3:
 
     def __call__(self, rgb: np.ndarray, focal_px: float | None) -> tuple[np.ndarray, float | None]:
         image = torch.tensor(rgb / 255.0, dtype=torch.float32, device="cuda").permute(2, 0, 1)
-        output = self.model.infer(image)
+        # True horizontal FOV of this (possibly cropped) frame, as an EXIF focal length would give the demo.
+        fov_x = hfov_deg(focal_px, rgb.shape[1]) if self.gt_focal and focal_px is not None else None
+        output = self.model.infer(image, fov_x=fov_x)
         depth = output["depth"].float().cpu().numpy()
         fx = float(output["intrinsics"][0, 0])
         # MoGe intrinsics are normalized by image size.
@@ -142,8 +146,9 @@ def rescore(path: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--rescore", type=Path, help="recompute the summary of a saved results JSON and exit")
-    parser.add_argument("--model", choices=["da3", "da3-gt-focal", "moge3-l", "moge3-g"])
+    parser.add_argument("--model", choices=["da3", "da3-gt-focal", "moge3-l", "moge3-g", "moge3-l-gt-focal"])
     parser.add_argument("--crops", default="1.0,0.5", help="centre-crop fractions; 1.0 = full frame")
+    parser.add_argument("--out", type=Path, help="results path (default eval/results/depth-<model>.json)")
     parser.add_argument("--limit", type=int, default=0, help="first N frames only (smoke test)")
     args = parser.parse_args()
     if args.rescore:
@@ -160,7 +165,7 @@ def main() -> None:
     if args.model.startswith("da3"):
         model = DA3(gt_focal=args.model == "da3-gt-focal")
     else:
-        model = MoGe3(args.model[-1])
+        model = MoGe3(args.model[len("moge3-")], gt_focal=args.model.endswith("-gt-focal"))
     crops = [float(c) for c in args.crops.split(",")]
 
     rows, latencies = [], []
@@ -200,7 +205,7 @@ def main() -> None:
     # None when the model masks the bridge as invalid (MoGe marks far/sky pixels inf).
     summary["soh_bridge_depth_m"] = round(float(np.median(patch)), 2) if patch.size else None
 
-    out = REPO / "eval" / "results" / f"depth-{args.model}.json"
+    out = args.out or REPO / "eval" / "results" / f"depth-{args.model}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps({"summary": summary, "rows": rows}, indent=1))
     print(json.dumps(summary, indent=1))
