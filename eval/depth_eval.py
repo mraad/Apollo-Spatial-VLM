@@ -7,6 +7,7 @@ Usage (repo root):
   .venv/bin/python eval/depth_eval.py --model da3            # demo pipeline: 60° FOV guess
   .venv/bin/python eval/depth_eval.py --model da3-gt-focal   # DA3 with the true focal length (what EXIF would give)
   eval/.venv-moge/bin/python eval/depth_eval.py --model moge3-l   # or moge3-g
+  .venv/bin/python eval/depth_eval.py --rescore eval/results/depth-da3.json   # summary from saved rows
 """
 
 import argparse
@@ -28,6 +29,7 @@ DIODE_FX, DIODE_FY = 886.81, 927.06
 # Same patch as the demo's harbour-bridge target (normalized 0-1000 VLM point) on the SOH sample.
 SOH_IMAGE = REPO / "Depth-Anything-3" / "assets" / "examples" / "SOH" / "000.png"
 SOH_BRIDGE = (780, 420)
+FAIL_DELTA1 = 0.5
 
 
 def hfov_deg(fx: float, width: float) -> float:
@@ -95,12 +97,54 @@ def metrics(pred: np.ndarray, gt: np.ndarray, valid: np.ndarray) -> dict:
     }
 
 
+def group_stats(group: list[dict]) -> dict:
+    """Mean metrics, plus failure rates split into scale vs structure (arXiv 2611.20518: fail = metric δ1 < 0.5)."""
+    stats = {m: round(statistics.mean(r[m] for r in group), 4)
+             for m in ("abs_rel", "delta1", "scale_ratio", "abs_rel_aligned", "delta1_aligned")}
+    n = len(group)
+    fails = [r for r in group if r["delta1"] < FAIL_DELTA1]
+    stats["failure_rate"] = round(len(fails) / n, 4)
+    # Fails on metric depth but passes once rescaled by the per-frame median: a pure scale error.
+    stats["scale_only_failure_rate"] = round(sum(r["delta1_aligned"] >= FAIL_DELTA1 for r in fails) / n, 4)
+    stats["structure_failure_rate"] = round(sum(r["delta1_aligned"] < FAIL_DELTA1 for r in group) / n, 4)
+    stats["log_scale_abs_median"] = round(statistics.median(abs(math.log(r["scale_ratio"])) for r in group), 4)
+    stats["n"] = n
+    stats["gt_hfov"] = round(group[0]["gt_hfov"], 1)
+    if "pred_hfov" in group[0]:
+        stats["pred_hfov_mean"] = round(statistics.mean(r["pred_hfov"] for r in group), 1)
+        stats["hfov_abs_err_mean"] = round(statistics.mean(abs(r["pred_hfov"] - r["gt_hfov"]) for r in group), 1)
+    return stats
+
+
+def summarize(summary: dict, rows: list[dict], crops: list[float]) -> None:
+    for frac in crops:
+        for scene in ("indoor", "outdoor", "all"):
+            group = [r for r in rows if r["crop"] == frac and scene in ("all", r["scene"])]
+            if not group:
+                continue
+            summary[f"crop{frac:g}/{scene}"] = group_stats(group)
+
+
+def rescore(path: Path) -> None:
+    """Recompute summary statistics from a saved result's per-frame rows (no model, no data download)."""
+    saved = json.loads(path.read_text())
+    crops = sorted({r["crop"] for r in saved["rows"]}, reverse=True)
+    summarize(saved["summary"], saved["rows"], crops)
+    path.write_text(json.dumps(saved, indent=1))
+    print(json.dumps(saved["summary"], indent=1))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", required=True, choices=["da3", "da3-gt-focal", "moge3-l", "moge3-g"])
+    parser.add_argument("--rescore", type=Path, help="recompute the summary of a saved results JSON and exit")
+    parser.add_argument("--model", choices=["da3", "da3-gt-focal", "moge3-l", "moge3-g"])
     parser.add_argument("--crops", default="1.0,0.5", help="centre-crop fractions; 1.0 = full frame")
     parser.add_argument("--limit", type=int, default=0, help="first N frames only (smoke test)")
     args = parser.parse_args()
+    if args.rescore:
+        return rescore(args.rescore)
+    if not args.model:
+        parser.error("--model is required unless --rescore is given")
 
     frames = sorted((DATA / "val").glob("*/*/*/*_depth.npy"))
     if not frames:
@@ -141,21 +185,7 @@ def main() -> None:
             print(f"[{i + 1}/{len(frames)}]", flush=True)
 
     summary = {"model": args.model, "frames": len(frames), "latency_median_s": round(statistics.median(latencies), 4)}
-    for frac in crops:
-        for scene in ("indoor", "outdoor", "all"):
-            group = [r for r in rows if r["crop"] == frac and scene in ("all", r["scene"])]
-            if not group:
-                continue
-            key = f"crop{frac:g}/{scene}"
-            summary[key] = {m: round(statistics.mean(r[m] for r in group), 4)
-                            for m in ("abs_rel", "delta1", "scale_ratio", "abs_rel_aligned", "delta1_aligned")}
-            summary[key]["n"] = len(group)
-            summary[key]["gt_hfov"] = round(group[0]["gt_hfov"], 1)
-            if "pred_hfov" in group[0]:
-                summary[key]["pred_hfov_mean"] = round(statistics.mean(r["pred_hfov"] for r in group), 1)
-                summary[key]["hfov_abs_err_mean"] = round(
-                    statistics.mean(abs(r["pred_hfov"] - r["gt_hfov"]) for r in group), 1)
-
+    summarize(summary, rows, crops)
     soh = np.asarray(Image.open(SOH_IMAGE).convert("RGB"))
     soh_depth, _ = model(soh, focal_px=None)
     h, w = soh_depth.shape

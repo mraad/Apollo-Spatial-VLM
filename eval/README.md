@@ -68,6 +68,27 @@ Findings:
 - **ViT-G adds nothing over ViT-L** and is 2.2× slower.
 - **Harbour bridge (SOH sample):** DA3 puts it at 18.48 m with either focal length. MoGe-3 marks it invalid (no depth) rather than guessing.
 
+## Scale vs structure failures (2026-12-07)
+
+Re-scored from the saved per-frame rows above (`depth_eval.py --rescore`), with no new model runs. This follows the protocol of [arXiv 2611.20518](https://arxiv.org/abs/2611.20518): a frame **fails** when its metric δ1 is below 0.5. A failure is **scale-only** when the frame passes (aligned δ1 ≥ 0.5) once rescaled by its own median, which needs ground truth, so it is an upper bound on what one scale fix could recover. *Structure* counts frames whose shape fails even after alignment. |log s| is the median absolute log of the scale ratio (0 = exact scale).
+
+| Model | View | Fail | Scale-only | Structure | Scale-only share of failures | Median \|log s\| |
+|---|---|---|---|---|---|---|
+| DA3METRIC-LARGE (60° guess) | full 60° | 0.951 | 0.787 | 0.172 | 83% | 0.386 |
+| DA3METRIC-LARGE + true focal | full 60° | 0.942 | 0.779 | 0.172 | 83% | 0.367 |
+| MoGe-3 ViT-L | full 60° | **0.453** | 0.373 | **0.126** | 82% | **0.177** |
+| MoGe-3 ViT-G | full 60° | 0.490 | 0.409 | 0.127 | 83% | 0.188 |
+| DA3METRIC-LARGE (60° guess) | crop 32° | 0.997 | 0.846 | 0.152 | 85% | 0.991 |
+| DA3METRIC-LARGE + true focal | crop 32° | **0.751** | 0.608 | 0.152 | 81% | **0.295** |
+| MoGe-3 ViT-L | crop 32° | 0.792 | 0.677 | 0.128 | 85% | 0.396 |
+| MoGe-3 ViT-G | crop 32° | 0.774 | 0.650 | 0.132 | 84% | 0.388 |
+
+Findings:
+- **Most failures are scale errors.** In every case 81–85% of failing frames pass once their scale is corrected; the paper found 78.8% across its benchmarks. A single known length per image (planned) addresses most of the error.
+- **Indoors it is almost only scale:** structure failures are 0.6–0.9% indoors for all models (full frames), while 56–92% of indoor frames fail on metric depth. Outdoors, 21–29% of frames also fail on structure.
+- **The true focal length fixes DA3 on crops** (failures 0.997 → 0.751; median |log s| 0.99 → 0.30), but on full frames, where the guess was already right, DA3 still fails 94% of frames from its ~27% underestimate.
+- MoGe-3 with an EXIF/true field of view is still untested (to-do L1); the paper reports K cuts MoGe-3 failures from 23.8% to 7.7%.
+
 ## CUDA graphs (2026-10-14)
 
 `run-vlm.sh` used to pass `--enforce-eager`. With CUDA graphs on the RTX PRO 6000 server, Qwen3.6-27B (demo prompt, 384 px) kept its accuracy and got faster:
@@ -116,6 +137,7 @@ ENFORCE_EAGER=1 eval/serve.sh 2 8013 molmo2-8b allenai/Molmo2-8B --max-num-batch
 .venv/bin/python eval/vlm_eval.py --url http://127.0.0.1:8014/v1 --model qwen3.6-27b --name qwen3.6-27b --no-think  # optionally add --prompt native and/or --max-dim 1024
 .venv/bin/python eval/vlm_eval.py --url http://127.0.0.1:8013/v1 --model molmo2-8b --name molmo2-8b --kind molmo
 CUDA_VISIBLE_DEVICES=3 .venv/bin/python eval/depth_eval.py --model da3        # or da3-gt-focal
+.venv/bin/python eval/depth_eval.py --rescore eval/results/depth-da3.json   # recompute a saved summary, no GPU
 uv venv --python 3.12 eval/.venv-moge && uv pip install --python eval/.venv-moge --torch-backend auto torch torchvision git+https://github.com/microsoft/MoGe.git
 CUDA_VISIBLE_DEVICES=3 eval/.venv-moge/bin/python eval/depth_eval.py --model moge3-l   # or moge3-g
 ```
