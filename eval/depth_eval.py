@@ -30,6 +30,7 @@ DIODE_FX, DIODE_FY = 886.81, 927.06
 SOH_IMAGE = REPO / "Depth-Anything-3" / "assets" / "examples" / "SOH" / "000.png"
 SOH_BRIDGE = (780, 420)
 FAIL_DELTA1 = 0.5
+INTACT_DELTA1 = 0.9
 
 
 def hfov_deg(fx: float, width: float) -> float:
@@ -104,8 +105,10 @@ def group_stats(group: list[dict]) -> dict:
     n = len(group)
     fails = [r for r in group if r["delta1"] < FAIL_DELTA1]
     stats["failure_rate"] = round(len(fails) / n, 4)
-    # Fails on metric depth but passes once rescaled by the per-frame median: a pure scale error.
-    stats["scale_only_failure_rate"] = round(sum(r["delta1_aligned"] >= FAIL_DELTA1 for r in fails) / n, 4)
+    # Fails on metric depth but passes once rescaled by the per-frame median ratio (the paper's "no longer fail").
+    stats["scale_fixable_failure_rate"] = round(sum(r["delta1_aligned"] >= FAIL_DELTA1 for r in fails) / n, 4)
+    # Fails, yet its rescaled shape is good (the paper's "intact structure", wrong only in scale).
+    stats["intact_structure_failure_rate"] = round(sum(r["delta1_aligned"] >= INTACT_DELTA1 for r in fails) / n, 4)
     stats["structure_failure_rate"] = round(sum(r["delta1_aligned"] < FAIL_DELTA1 for r in group) / n, 4)
     stats["log_scale_abs_median"] = round(statistics.median(abs(math.log(r["scale_ratio"])) for r in group), 4)
     stats["n"] = n
@@ -130,7 +133,9 @@ def rescore(path: Path) -> None:
     saved = json.loads(path.read_text())
     crops = sorted({r["crop"] for r in saved["rows"]}, reverse=True)
     summarize(saved["summary"], saved["rows"], crops)
-    path.write_text(json.dumps(saved, indent=1))
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(saved, indent=1))
+    tmp.replace(path)  # atomic: a failed write never truncates the saved rows
     print(json.dumps(saved["summary"], indent=1))
 
 

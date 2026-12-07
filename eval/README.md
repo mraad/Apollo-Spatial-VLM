@@ -70,24 +70,31 @@ Findings:
 
 ## Scale vs structure failures (2026-12-07)
 
-Re-scored from the saved per-frame rows above (`depth_eval.py --rescore`), with no new model runs. This follows the protocol of [arXiv 2611.20518](https://arxiv.org/abs/2611.20518): a frame **fails** when its metric δ1 is below 0.5. A failure is **scale-only** when the frame passes (aligned δ1 ≥ 0.5) once rescaled by its own median, which needs ground truth, so it is an upper bound on what one scale fix could recover. *Structure* counts frames whose shape fails even after alignment. |log s| is the median absolute log of the scale ratio (0 = exact scale).
+Re-scored from the saved per-frame rows above (`depth_eval.py --rescore`), with no new model runs. The definitions follow [arXiv 2611.20518](https://arxiv.org/abs/2611.20518):
+- A frame **fails** when its metric δ1 is below 0.5.
+- **Fixable by rescale:** a failed frame that passes (aligned δ1 ≥ 0.5) once rescaled by its own ground-truth scale. The paper reports 98.3% of failures pass after its scale correction.
+- **Intact structure:** a failed frame whose rescaled shape is good (aligned δ1 ≥ 0.9). The paper reports 78.8%.
+- **Structure failure:** aligned δ1 < 0.5, whether or not the metric depth passed.
+- **Median \|log s\|:** the median absolute log of the scale ratio (0 = exact scale).
 
-| Model | View | Fail | Scale-only | Structure | Scale-only share of failures | Median \|log s\| |
+The rescale uses ground truth, so these figures measure recovery under a per-frame scale correction, not what a deployed method achieves. Our correction is the ratio of medians, median(gt) / median(pred); the paper uses the median of per-pixel ratios. Their numbers are close but not identical.
+
+| Model | View | Fail | Fixable by rescale (share of failures) | Intact structure (share of failures) | Structure failure | Median \|log s\| |
 |---|---|---|---|---|---|---|
-| DA3METRIC-LARGE (60° guess) | full 60° | 0.951 | 0.787 | 0.172 | 83% | 0.386 |
-| DA3METRIC-LARGE + true focal | full 60° | 0.942 | 0.779 | 0.172 | 83% | 0.367 |
-| MoGe-3 ViT-L | full 60° | **0.453** | 0.373 | **0.126** | 82% | **0.177** |
-| MoGe-3 ViT-G | full 60° | 0.490 | 0.409 | 0.127 | 83% | 0.188 |
-| DA3METRIC-LARGE (60° guess) | crop 32° | 0.997 | 0.846 | 0.152 | 85% | 0.991 |
-| DA3METRIC-LARGE + true focal | crop 32° | **0.751** | 0.608 | 0.152 | 81% | **0.295** |
-| MoGe-3 ViT-L | crop 32° | 0.792 | 0.677 | 0.128 | 85% | 0.396 |
-| MoGe-3 ViT-G | crop 32° | 0.774 | 0.650 | 0.132 | 84% | 0.388 |
+| DA3METRIC-LARGE (60° guess) | full 60° | 0.951 | 0.787 (83%) | 0.494 (52%) | 0.172 | 0.386 |
+| DA3METRIC-LARGE + true focal | full 60° | 0.942 | 0.779 (83%) | 0.486 (52%) | 0.172 | 0.367 |
+| MoGe-3 ViT-L | full 60° | **0.453** | 0.373 (83%) | 0.250 (55%) | **0.126** | **0.177** |
+| MoGe-3 ViT-G | full 60° | 0.490 | 0.409 (83%) | 0.283 (58%) | 0.127 | 0.188 |
+| DA3METRIC-LARGE (60° guess) | crop 32° | 0.997 | 0.846 (85%) | 0.530 (53%) | 0.152 | 0.991 |
+| DA3METRIC-LARGE + true focal | crop 32° | **0.751** | 0.608 (81%) | 0.355 (47%) | 0.152 | **0.295** |
+| MoGe-3 ViT-L | crop 32° | 0.792 | 0.677 (85%) | 0.370 (47%) | 0.128 | 0.396 |
+| MoGe-3 ViT-G | crop 32° | 0.774 | 0.650 (84%) | 0.376 (49%) | 0.132 | 0.388 |
 
 Findings:
-- **Most failures are scale errors.** In every case 81–85% of failing frames pass once their scale is corrected; the paper found 78.8% across its benchmarks. A single known length per image (planned) addresses most of the error.
+- **Scale is the largest error, but less dominant on DIODE than in the paper.** A per-frame scale fix recovers 81–85% of failures (paper: 98.3%). Only 47–58% of failures have intact structure (paper: 78.8%); the rest pass after rescaling but with mediocre shape.
 - **Indoors it is almost only scale:** structure failures are 0.6–0.9% indoors for all models (full frames), while 56–92% of indoor frames fail on metric depth. Outdoors, 21–29% of frames also fail on structure.
-- **The true focal length fixes DA3 on crops** (failures 0.997 → 0.751; median |log s| 0.99 → 0.30), but on full frames, where the guess was already right, DA3 still fails 94% of frames from its ~27% underestimate.
-- MoGe-3 with an EXIF/true field of view is still untested (to-do L1); the paper reports K cuts MoGe-3 failures from 23.8% to 7.7%.
+- **The true focal length fixes DA3 on crops** (failures 0.997 → 0.751; median |log s| 0.99 → 0.30). On full frames, where the 60° guess was already right, DA3 still fails 94% of frames. Its scale ratio averages 0.73 (a ~27% underestimate), but not every failure is underestimation: of the 726 true-focal failures, 125 still fail after rescaling and 46 have a scale ratio ≥ 1.
+- A known-length anchor (to-do L3) would address the scale part; the outdoor structure failures need a better model or a second view. MoGe-3 with an EXIF/true field of view is still untested (to-do L1); the paper reports intrinsics cut MoGe-3 failures from 23.8% to 7.7%.
 
 ## CUDA graphs (2026-10-14)
 
