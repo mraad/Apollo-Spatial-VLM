@@ -18,8 +18,10 @@ if [ ! -f "$REPO_DIR/Depth-Anything-3/pyproject.toml" ]; then
 fi
 
 uv venv --allow-existing --python "$PYTHON_VERSION" "$VENV"
+# shortcut: torch 2.15 brings Triton 3.9, which can't compile MoGe-3's FlexGEMM kernels ("Cannot bitcast pointer
+# between different address spaces"); lift once JeffreyXiang/FlexGEMM#35 is merged and MoGe pins a fixed FlexGEMM.
 uv pip install --python "$VENV" --torch-backend "$TORCH_BACKEND" \
-  torch \
+  "torch<2.15" \
   torchvision \
   fastapi \
   "uvicorn[standard]" \
