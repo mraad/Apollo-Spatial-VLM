@@ -159,7 +159,7 @@ To-do L6: without EXIF, the demo gives DA3 a fixed 60° FOV, and DA3's metric de
 
 FOV error (true: 60.0° full, 32.2° crop):
 
-| Estimator | Time per image | Full: mean / median abs error | Crop: mean / median abs error |
+| Estimator | Time per image | Full: mean predicted HFOV / median abs error | Crop: mean predicted HFOV / median abs error |
 |---|---|---|---|
 | GeoCalib | 0.10 s | 45.5° / 15.3° | 34.8° / 5.8° |
 | AnyCalib | 0.06 s | 44.3° / 16.5° | 28.7° / 5.6° |
