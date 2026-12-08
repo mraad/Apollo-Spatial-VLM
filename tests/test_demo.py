@@ -62,6 +62,14 @@ class ParseVlmTargetsTest(unittest.TestCase):
         self.assertNotEqual(targets[0]["color"], targets[1]["color"])
         self.assertEqual(targets[2]["color"], "#ff4444")
 
+    def test_bare_target_list_is_accepted(self):
+        fenced = '```json\n[\n\t{"label": "man front", "x": 520, "y": "600", "confidence": 0.95}\n]\n```'
+        self.assertEqual([(t["label"], t["x"], t["y"]) for t in parse_vlm_targets(fenced)], [("man front", 520, 600)])
+        self.assertEqual(len(parse_vlm_targets('Here: [{"label": "cup", "x": 1, "y": 2}] done')), 1)
+        self.assertEqual(parse_vlm_targets('[1, "x", null]'), [])
+        bracketed_prose = 'Targets [see below]: {"targets":[{"label":"cup","x":1,"y":2}]}'
+        self.assertEqual([t["label"] for t in parse_vlm_targets(bracketed_prose)], ["cup"])
+
     def test_malformed_output_means_no_targets(self):
         self.assertEqual(parse_vlm_targets('{"targets":[{"label":"red sauce","x":880,{'), [])
         self.assertEqual(parse_vlm_targets("no json here"), [])

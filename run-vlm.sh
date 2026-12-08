@@ -48,6 +48,8 @@ tmux new-session -d -s "$SESSION_NAME" "bash -c '
   export HF_HOME=\"${HF_HOME:-$HOME/.cache/huggingface}\"
   # vLLM compiles kernels with ninja, which setup-vlm.sh installs into the venv.
   export PATH=\"$VENV/bin:$PATH\"
+  # FlashInfer JIT needs a full CUDA toolkit (see eval/serve.sh).
+  [ -z \"\${CUDA_HOME:-}\" ] && [ -x /usr/local/cuda/bin/nvcc ] && export CUDA_HOME=/usr/local/cuda
   \"$VENV/bin/python\" -m vllm.entrypoints.openai.api_server \
     --model \"$MODEL_NAME\" \
     --host \"$HOST\" \

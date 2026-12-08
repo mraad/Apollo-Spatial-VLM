@@ -249,18 +249,21 @@ def parse_vlm_targets(raw: str) -> list[dict]:
     cleaned = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL).strip()
     fenced = re.search(r"```(?:json)?\s*(.*?)```", cleaned, re.DOTALL)
     if fenced:
-        cleaned = fenced.group(1).strip()
+        cleaned, starts = fenced.group(1).strip(), [0]
     else:
-        brace = cleaned.find("{")
-        if brace >= 0:
-            cleaned = cleaned[brace:]
+        # Try the first "[" and the first "{" in order, so prose like "Targets [below]: {...}" still parses.
+        starts = sorted(i for i in (cleaned.find("{"), cleaned.find("[")) if i >= 0) or [0]
 
     # Model output is untrusted: malformed JSON or odd values mean "no targets", not a failed request.
-    try:
-        data, _ = json.JSONDecoder().raw_decode(cleaned)
-    except json.JSONDecodeError:
-        return []
-    targets = data.get("targets", []) if isinstance(data, dict) else []
+    data = None
+    for start in starts:
+        try:
+            data, _ = json.JSONDecoder().raw_decode(cleaned[start:])
+            break
+        except json.JSONDecodeError:
+            continue
+    # Some models (Qwen3.6-35B-A3B) answer with the bare target list instead of {"targets": [...]}.
+    targets = data.get("targets", []) if isinstance(data, dict) else data
     valid = []
     for obj in targets if isinstance(targets, list) else []:
         if not isinstance(obj, dict) or not all(k in obj for k in ("label", "x", "y")):
