@@ -148,11 +148,11 @@ Setup notes for spark1:
 | Molmo2-8B | 0.895 | 4 | 0.913 | 0.52 / 0.60 s | |
 | `Qwen/Qwen3.6-27B-FP8` | 0.870 | 6 | 0.897 | 0.71 / 0.96 s | 1.73 s |
 
-- **The best accuracy and the lowest latency measured here, in the demo's own format.** Every reply was clean JSON with 0–1000 coordinates, and no thinking text: the demo's `enable_thinking: false` turns thinking off. 190 replies used `{"targets": [...]}` and 10 a bare list (some inside a code fence); `parse_vlm_targets` already accepts both.
+- **Ties the best accuracy at 384 px and is the fastest model measured here.** 0.900 vs Molmo2's 0.895 is one query in 200; the best rows overall are 0.905 (Qwen3.6-27B at 1024 px, or in its native box format). On the same GPU model it is ~1.6× faster than Molmo2. 196 of 200 replies were valid JSON with 0–1000 coordinates and no thinking text: the demo's `enable_thinking: false` turns thinking off. 190 replies used `{"targets": [...]}` and 10 a bare list (some inside a code fence); `parse_vlm_targets` already accepts both.
 - **The Qwen3.6 format problem is gone.** Qwen3.6-35B-A3B (same size class, NVFP4 on spark1) lost 27 replies to format; Qwen 4 loses 5: four drop the opening quote of `"y"` (`y": 667`, invalid JSON) and one returns an empty list. 15 misses are parsed points outside the box.
 - **End to end:** `tests/smoke.py` passed against it, and the Sydney request (opera house, harbour bridge, red buoy) placed all three targets in 3D in 0.55 s.
 - Latencies are on the same GPU model but with a newer vLLM than the earlier gc1 rows (0.31), so the speed gap is partly the server version; the accuracy comparison is like for like.
-- Memory: 36.5 GiB of weights on the GPU, about 20 GB of host RAM for the n-gram table. It fits gc1 and spark1 (121 GB); it does not fit the Orin's 61 GB next to DA3.
+- Memory: 36.5 GiB of weights on the GPU (measured); the vLLM recipe adds ~20 GB of host RAM for the n-gram table. Not run on spark1: per the recipe, GB10 needs driver 595+ for the vision encoder and an `fp8` KV cache, and spark1 has 580. Probably too large for the Orin's 61 GB next to DA3 (estimate, not tried).
 - Not changed in the demo: `setup-vlm.sh` still pins vLLM 0.31.0. Making Qwen 4 the default needs a released vLLM that loads it, plus a retest on spark1.
 
 ## Target depth: patch median vs whole object (2026-12-08, spark1)
