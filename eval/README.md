@@ -100,7 +100,7 @@ Findings:
 
 To-do L1: does passing the field of view to MoGe-3 (`fov_x`, which the demo does when an upload has EXIF) fix its scale? Run: `depth_eval.py --model moge3-l-gt-focal` on all 771 DIODE val frames, on spark1 (DGX Spark, GB10). The "true" FOV comes from the mean of DIODE's fx and fy, the same focal length as `da3-gt-focal`. That is 58.9° horizontal on full frames (fx alone gives 60.0°) and 31.5° on the centre crops (32.2°).
 
-**Platform check:** spark1 reran the plain `moge3-l` baseline ([`depth-moge3-l-spark1.json`](results/depth-moge3-l-spark1.json)). Against gc1's saved rows, the per-frame scale ratio differs by a median of 0.015% (99th percentile 0.15%), and every summary metric matches to four decimals. MoGe-3 L in fp32 took 0.75 s per frame on GB10 vs 0.16 s on the RTX PRO 6000.
+**Platform check:** spark1 reran the plain `moge3-l` baseline ([`depth-moge3-l-spark1.json`](results/depth-moge3-l-spark1.json)). Against gc1's saved rows, the per-frame scale ratio differs by a median of 0.015% (99th percentile 0.15%). Every failure and intact-structure rate matches exactly; 13 other summary values differ by at most 0.0004 (full-frame median \|log s\| is 0.1762 on spark1, 0.1766 on gc1). MoGe-3 L in fp32 took 0.75 s per frame on GB10 vs 0.16 s on the RTX PRO 6000.
 
 | Model | View | AbsRel | δ1 | Scale | Fail | Fixable by rescale | Intact structure | Median \|log s\| | FOV used |
 |---|---|---|---|---|---|---|---|---|---|
@@ -169,9 +169,9 @@ ENFORCE_EAGER=1 eval/serve.sh 2 8013 molmo2-8b allenai/Molmo2-8B --max-num-batch
 .venv/bin/python eval/vlm_eval.py --url http://127.0.0.1:8013/v1 --model molmo2-8b --name molmo2-8b --kind molmo
 CUDA_VISIBLE_DEVICES=3 .venv/bin/python eval/depth_eval.py --model da3        # or da3-gt-focal
 .venv/bin/python eval/depth_eval.py --rescore eval/results/depth-da3.json   # recompute a saved summary, no GPU
-CUDA_VISIBLE_DEVICES=3 eval/.venv-moge/bin/python eval/depth_eval.py --model moge3-l-gt-focal   # MoGe-3 L given the true FOV
 uv venv --python 3.12 eval/.venv-moge && uv pip install --python eval/.venv-moge --torch-backend auto torch torchvision git+https://github.com/microsoft/MoGe.git
 CUDA_VISIBLE_DEVICES=3 eval/.venv-moge/bin/python eval/depth_eval.py --model moge3-l   # or moge3-g
+CUDA_VISIBLE_DEVICES=3 eval/.venv-moge/bin/python eval/depth_eval.py --model moge3-l-gt-focal   # MoGe-3 L given the true FOV
 ```
 
 ## Release 0.2.1 validation (2026-10-15)

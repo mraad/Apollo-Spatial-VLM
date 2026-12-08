@@ -206,7 +206,7 @@ def main() -> None:
     summary["soh_bridge_depth_m"] = round(float(np.median(patch)), 2) if patch.size else None
 
     out = args.out or REPO / "eval" / "results" / f"depth-{args.model}.json"
-    out.parent.mkdir(exist_ok=True)
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"summary": summary, "rows": rows}, indent=1))
     print(json.dumps(summary, indent=1))
 
