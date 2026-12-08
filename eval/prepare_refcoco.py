@@ -35,7 +35,8 @@ def main() -> None:
     samples = []
     for _, row in rows.iterrows():
         info = json.loads(row["raw_image_info"])
-        x, y, w, h = json.loads(row["raw_anns"])["bbox"]
+        ann = json.loads(row["raw_anns"])
+        x, y, w, h = ann["bbox"]
         x0, y0, x1, y1 = (float(v) for v in row["bbox"])
         # The parquet box is xyxy; COCO's own annotation is xywh. A mismatch would corrupt the scoring.
         if max(abs(x0 - x), abs(y0 - y), abs(x1 - (x + w)), abs(y1 - (y + h))) >= 0.5:
@@ -50,6 +51,7 @@ def main() -> None:
             "height": int(info["height"]),
             "bbox_xyxy": [x0, y0, x1, y1],
             "expression": rng.choice(list(row["captions"])),
+            "segmentation": ann["segmentation"],  # COCO polygons, for target_depth_eval.py
         })
 
     out = DATA / "refcoco_sample.json"

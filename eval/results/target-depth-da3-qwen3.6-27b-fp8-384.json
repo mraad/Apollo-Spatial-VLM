@@ -1,0 +1,1231 @@
+{
+ "summary": {
+  "points": "vlm-qwen3.6-27b-fp8-384.json",
+  "depth": "da3",
+  "n": 174,
+  "gap_median": 0.0196,
+  "share_gap_over_0.05": 0.2644,
+  "share_gap_over_0.1": 0.1437,
+  "share_gap_over_0.25": 0.0805
+ },
+ "rows": [
+  {
+   "ref_id": 101,
+   "expression": "mom",
+   "patch_m": 1.6362415552139282,
+   "mask_m": 1.528041958808899,
+   "ratio": 1.0708093097714217
+  },
+  {
+   "ref_id": 790,
+   "expression": "bottom left portion of couch on left",
+   "patch_m": 1.1066105365753174,
+   "mask_m": 1.132401704788208,
+   "ratio": 0.9772243647251359
+  },
+  {
+   "ref_id": 1040,
+   "expression": "man front",
+   "patch_m": 2.6317031383514404,
+   "mask_m": 2.6775224208831787,
+   "ratio": 0.9828874327346903
+  },
+  {
+   "ref_id": 1970,
+   "expression": "red comic",
+   "patch_m": 0.8402578830718994,
+   "mask_m": 0.8214215636253357,
+   "ratio": 1.0229313671331317
+  },
+  {
+   "ref_id": 2317,
+   "expression": "zebra right",
+   "patch_m": 4.733148097991943,
+   "mask_m": 4.821035385131836,
+   "ratio": 0.981770038981473
+  },
+  {
+   "ref_id": 2410,
+   "expression": "far couch",
+   "patch_m": 4.619058609008789,
+   "mask_m": 4.318036079406738,
+   "ratio": 1.0697128333497872
+  },
+  {
+   "ref_id": 3560,
+   "expression": "smaller container",
+   "patch_m": 0.6980920433998108,
+   "mask_m": 0.6989253759384155,
+   "ratio": 0.9988076945446631
+  },
+  {
+   "ref_id": 3822,
+   "expression": "guy on the left in back",
+   "patch_m": 9.577702522277832,
+   "mask_m": 9.776618957519531,
+   "ratio": 0.979653862331547
+  },
+  {
+   "ref_id": 4109,
+   "expression": "guy",
+   "patch_m": 1.187816858291626,
+   "mask_m": 1.2026786804199219,
+   "ratio": 0.9876427325350884
+  },
+  {
+   "ref_id": 4413,
+   "expression": "the blue cup on the top right",
+   "patch_m": 0.9746018648147583,
+   "mask_m": 0.9610496759414673,
+   "ratio": 1.0141014447146188
+  },
+  {
+   "ref_id": 4414,
+   "expression": "red sauce",
+   "patch_m": 0.9116683602333069,
+   "mask_m": 0.8853309154510498,
+   "ratio": 1.0297487011044215
+  },
+  {
+   "ref_id": 4583,
+   "expression": "middle plate behind the pizza",
+   "patch_m": 1.223206877708435,
+   "mask_m": 1.2082796096801758,
+   "ratio": 1.0123541504041522
+  },
+  {
+   "ref_id": 5120,
+   "expression": "man on right",
+   "patch_m": 1.217231273651123,
+   "mask_m": 1.1610593795776367,
+   "ratio": 1.0483798633054584
+  },
+  {
+   "ref_id": 5144,
+   "expression": "far right cupcake part",
+   "patch_m": 1.090611457824707,
+   "mask_m": 1.0999352931976318,
+   "ratio": 0.9915232873873704
+  },
+  {
+   "ref_id": 5152,
+   "expression": "bottom right corner of table",
+   "patch_m": 0.6410649418830872,
+   "mask_m": 0.7018935680389404,
+   "ratio": 0.9133363961065981
+  },
+  {
+   "ref_id": 5217,
+   "expression": "left choc donut on bottom",
+   "patch_m": 1.0549737215042114,
+   "mask_m": 0.7925776839256287,
+   "ratio": 1.3310666486077907
+  },
+  {
+   "ref_id": 5249,
+   "expression": "bride",
+   "patch_m": 2.060161590576172,
+   "mask_m": 2.062431812286377,
+   "ratio": 0.9988992500519626
+  },
+  {
+   "ref_id": 5466,
+   "expression": "right white spoon",
+   "patch_m": 0.6799846291542053,
+   "mask_m": 0.6844311952590942,
+   "ratio": 0.993503267916937
+  },
+  {
+   "ref_id": 5700,
+   "expression": "cup left",
+   "patch_m": 0.9344620108604431,
+   "mask_m": 1.040596842765808,
+   "ratio": 0.898005810181714
+  },
+  {
+   "ref_id": 6146,
+   "expression": "midlle top",
+   "patch_m": 0.6401239633560181,
+   "mask_m": 0.6321603059768677,
+   "ratio": 1.0125975283545274
+  },
+  {
+   "ref_id": 6438,
+   "expression": "checkered tablecloth",
+   "patch_m": 1.721740961074829,
+   "mask_m": 1.737519383430481,
+   "ratio": 0.990918994915326
+  },
+  {
+   "ref_id": 6504,
+   "expression": "biggest laptop",
+   "patch_m": 0.8058810830116272,
+   "mask_m": 0.8646494746208191,
+   "ratio": 0.9320321201432938
+  },
+  {
+   "ref_id": 7091,
+   "expression": "center case on floor with squares",
+   "patch_m": 1.0817159414291382,
+   "mask_m": 1.0976654291152954,
+   "ratio": 0.9854696273900032
+  },
+  {
+   "ref_id": 7660,
+   "expression": "hand closest",
+   "patch_m": 2.1613714694976807,
+   "mask_m": 0.9188821911811829,
+   "ratio": 2.352174729514925
+  },
+  {
+   "ref_id": 7662,
+   "expression": "front red car",
+   "patch_m": 1.9551385641098022,
+   "mask_m": 2.838073968887329,
+   "ratio": 0.6888962675191714
+  },
+  {
+   "ref_id": 7977,
+   "expression": "left back white shirt behind fence",
+   "patch_m": 2.795611619949341,
+   "mask_m": 2.780452251434326,
+   "ratio": 1.0054521233037519
+  },
+  {
+   "ref_id": 8162,
+   "expression": "center white chick",
+   "patch_m": 2.579888105392456,
+   "mask_m": 2.582369565963745,
+   "ratio": 0.9990390761245039
+  },
+  {
+   "ref_id": 9202,
+   "expression": "red shirt",
+   "patch_m": 3.517134666442871,
+   "mask_m": 3.617337465286255,
+   "ratio": 0.9722992947699851
+  },
+  {
+   "ref_id": 9976,
+   "expression": "white table blurry in background left",
+   "patch_m": 2.556866407394409,
+   "mask_m": 2.596782922744751,
+   "ratio": 0.9846284743323286
+  },
+  {
+   "ref_id": 10267,
+   "expression": "guy striped shirt",
+   "patch_m": 1.4303487539291382,
+   "mask_m": 1.4058117866516113,
+   "ratio": 1.017453949035361
+  },
+  {
+   "ref_id": 10324,
+   "expression": "person on far right standing",
+   "patch_m": 3.4537224769592285,
+   "mask_m": 3.451643943786621,
+   "ratio": 1.0006021864382475
+  },
+  {
+   "ref_id": 10421,
+   "expression": "mama",
+   "patch_m": 1.7564103603363037,
+   "mask_m": 1.8831796646118164,
+   "ratio": 0.9326833723527681
+  },
+  {
+   "ref_id": 10426,
+   "expression": "holding baby",
+   "patch_m": 1.6482603549957275,
+   "mask_m": 1.6508870124816895,
+   "ratio": 0.9984089416985519
+  },
+  {
+   "ref_id": 11149,
+   "expression": "groom",
+   "patch_m": 2.5126938819885254,
+   "mask_m": 2.5116934776306152,
+   "ratio": 1.000398298744182
+  },
+  {
+   "ref_id": 11556,
+   "expression": "person on left",
+   "patch_m": 2.0082221031188965,
+   "mask_m": 2.0309910774230957,
+   "ratio": 0.9887892297719554
+  },
+  {
+   "ref_id": 11687,
+   "expression": "man on right",
+   "patch_m": 2.234208106994629,
+   "mask_m": 2.2497053146362305,
+   "ratio": 0.9931114499571214
+  },
+  {
+   "ref_id": 11811,
+   "expression": "person on left",
+   "patch_m": 14.20824909210205,
+   "mask_m": 2.337334394454956,
+   "ratio": 6.07882600188035
+  },
+  {
+   "ref_id": 12591,
+   "expression": "train on left",
+   "patch_m": 6.340633869171143,
+   "mask_m": 5.972267150878906,
+   "ratio": 1.0616795446328997
+  },
+  {
+   "ref_id": 12845,
+   "expression": "apple left side",
+   "patch_m": 0.801310658454895,
+   "mask_m": 0.8075956106185913,
+   "ratio": 0.9922176989559388
+  },
+  {
+   "ref_id": 12884,
+   "expression": "elephant in center with trunk out",
+   "patch_m": 3.9553146362304688,
+   "mask_m": 4.897195816040039,
+   "ratio": 0.807669283567429
+  },
+  {
+   "ref_id": 13502,
+   "expression": "girl",
+   "patch_m": 1.0029815435409546,
+   "mask_m": 0.9904155731201172,
+   "ratio": 1.0126875735417313
+  },
+  {
+   "ref_id": 13596,
+   "expression": "stand back right",
+   "patch_m": 5.092957496643066,
+   "mask_m": 5.2680768966674805,
+   "ratio": 0.966758381956195
+  },
+  {
+   "ref_id": 13597,
+   "expression": "any banana",
+   "patch_m": 1.9368849992752075,
+   "mask_m": 1.136103868484497,
+   "ratio": 1.7048485204604666
+  },
+  {
+   "ref_id": 14061,
+   "expression": "cycle to the right",
+   "patch_m": 3.75738525390625,
+   "mask_m": 4.149198532104492,
+   "ratio": 0.9055689248980061
+  },
+  {
+   "ref_id": 14355,
+   "expression": "remote on rightside",
+   "patch_m": 0.7240855097770691,
+   "mask_m": 0.7150862812995911,
+   "ratio": 1.0125848148857266
+  },
+  {
+   "ref_id": 14356,
+   "expression": "fourth remote from left",
+   "patch_m": 0.7634798288345337,
+   "mask_m": 0.756797730922699,
+   "ratio": 1.0088294370329147
+  },
+  {
+   "ref_id": 14843,
+   "expression": "bus on the left",
+   "patch_m": 9.901505470275879,
+   "mask_m": 10.015506744384766,
+   "ratio": 0.9886175231050788
+  },
+  {
+   "ref_id": 15322,
+   "expression": "lady with chef hat",
+   "patch_m": 1.478482961654663,
+   "mask_m": 1.395989179611206,
+   "ratio": 1.0590934251126733
+  },
+  {
+   "ref_id": 15504,
+   "expression": "animal with collar",
+   "patch_m": 0.9738110899925232,
+   "mask_m": 1.5246086120605469,
+   "ratio": 0.6387285774782506
+  },
+  {
+   "ref_id": 15511,
+   "expression": "sandwich guy is holding",
+   "patch_m": 0.6736005544662476,
+   "mask_m": 0.6474578380584717,
+   "ratio": 1.0403774807733734
+  },
+  {
+   "ref_id": 16135,
+   "expression": "container at bottom right with carrots",
+   "patch_m": 0.8870363831520081,
+   "mask_m": 0.881283700466156,
+   "ratio": 1.0065276172506188
+  },
+  {
+   "ref_id": 16231,
+   "expression": "kneeling far right bottom",
+   "patch_m": 1.8906878232955933,
+   "mask_m": 1.8807265758514404,
+   "ratio": 1.0052964889059661
+  },
+  {
+   "ref_id": 16537,
+   "expression": "kid dark shirt light jeans",
+   "patch_m": 2.8850293159484863,
+   "mask_m": 2.8850083351135254,
+   "ratio": 1.0000072723654576
+  },
+  {
+   "ref_id": 16717,
+   "expression": "right most dude",
+   "patch_m": 1.950177788734436,
+   "mask_m": 1.531869649887085,
+   "ratio": 1.2730703221897404
+  },
+  {
+   "ref_id": 16755,
+   "expression": "left couch",
+   "patch_m": 2.0349903106689453,
+   "mask_m": 2.329540252685547,
+   "ratio": 0.8735587669382241
+  },
+  {
+   "ref_id": 16871,
+   "expression": "bear farthest right facing you",
+   "patch_m": 0.6281676292419434,
+   "mask_m": 0.6244529485702515,
+   "ratio": 1.00594869586283
+  },
+  {
+   "ref_id": 17006,
+   "expression": "winner",
+   "patch_m": 2.3820393085479736,
+   "mask_m": 2.4531455039978027,
+   "ratio": 0.9710142772477418
+  },
+  {
+   "ref_id": 17084,
+   "expression": "guy in white",
+   "patch_m": 0.9148297309875488,
+   "mask_m": 0.8828952312469482,
+   "ratio": 1.0361702029984896
+  },
+  {
+   "ref_id": 17252,
+   "expression": "blue shirt guy on right",
+   "patch_m": 1.7365856170654297,
+   "mask_m": 1.7582733631134033,
+   "ratio": 0.9876653161544967
+  },
+  {
+   "ref_id": 17453,
+   "expression": "right zebra",
+   "patch_m": 2.321836233139038,
+   "mask_m": 2.374478340148926,
+   "ratio": 0.9778300327613912
+  },
+  {
+   "ref_id": 17533,
+   "expression": "blurred front image",
+   "patch_m": 0.8501774668693542,
+   "mask_m": 0.8431506752967834,
+   "ratio": 1.0083339689790292
+  },
+  {
+   "ref_id": 17795,
+   "expression": "man on right",
+   "patch_m": 1.4631813764572144,
+   "mask_m": 1.425136685371399,
+   "ratio": 1.026695468214616
+  },
+  {
+   "ref_id": 18691,
+   "expression": "right bike",
+   "patch_m": 1.503918170928955,
+   "mask_m": 1.6325299739837646,
+   "ratio": 0.9212193312806589
+  },
+  {
+   "ref_id": 18837,
+   "expression": "center gyu",
+   "patch_m": 2.7974143028259277,
+   "mask_m": 2.7649006843566895,
+   "ratio": 1.0117594164062365
+  },
+  {
+   "ref_id": 19048,
+   "expression": "redblack second from right",
+   "patch_m": 4.100692272186279,
+   "mask_m": 4.145612716674805,
+   "ratio": 0.9891643413028325
+  },
+  {
+   "ref_id": 19979,
+   "expression": "guy on right",
+   "patch_m": 1.2439773082733154,
+   "mask_m": 1.2405588626861572,
+   "ratio": 1.0027555690342305
+  },
+  {
+   "ref_id": 20813,
+   "expression": "catcher",
+   "patch_m": 4.720808029174805,
+   "mask_m": 3.264207363128662,
+   "ratio": 1.446234109541995
+  },
+  {
+   "ref_id": 20814,
+   "expression": "batter",
+   "patch_m": 3.15409779548645,
+   "mask_m": 3.1854710578918457,
+   "ratio": 0.9901511387687325
+  },
+  {
+   "ref_id": 21146,
+   "expression": "dark blur to left above flowers",
+   "patch_m": 2.084352493286133,
+   "mask_m": 2.0853817462921143,
+   "ratio": 0.9995064438404089
+  },
+  {
+   "ref_id": 21841,
+   "expression": "red peppers",
+   "patch_m": 0.8983620405197144,
+   "mask_m": 0.924463152885437,
+   "ratio": 0.9717661950243709
+  },
+  {
+   "ref_id": 21962,
+   "expression": "left guy",
+   "patch_m": 1.6235592365264893,
+   "mask_m": 1.6180552244186401,
+   "ratio": 1.003401621913014
+  },
+  {
+   "ref_id": 22472,
+   "expression": "left kid",
+   "patch_m": 5.501858711242676,
+   "mask_m": 0.8074413537979126,
+   "ratio": 6.813942195756904
+  },
+  {
+   "ref_id": 22746,
+   "expression": "man with glasses",
+   "patch_m": 2.0460712909698486,
+   "mask_m": 1.9890189170837402,
+   "ratio": 1.0286836758545048
+  },
+  {
+   "ref_id": 23046,
+   "expression": "girl in back with racket",
+   "patch_m": 2.7928383350372314,
+   "mask_m": 2.9132487773895264,
+   "ratio": 0.9586679849359824
+  },
+  {
+   "ref_id": 23428,
+   "expression": "standing garraffe on right",
+   "patch_m": 3.0252108573913574,
+   "mask_m": 2.0155181884765625,
+   "ratio": 1.500959343700081
+  },
+  {
+   "ref_id": 23507,
+   "expression": "zebra looking at the camera on the left",
+   "patch_m": 4.27623176574707,
+   "mask_m": 4.3170013427734375,
+   "ratio": 0.9905560425422117
+  },
+  {
+   "ref_id": 23681,
+   "expression": "top of big umbrella",
+   "patch_m": 4.002780914306641,
+   "mask_m": 3.154905080795288,
+   "ratio": 1.268748444659267
+  },
+  {
+   "ref_id": 23768,
+   "expression": "right corner car",
+   "patch_m": 0.7189712524414062,
+   "mask_m": 0.7170983552932739,
+   "ratio": 1.0026117716409577
+  },
+  {
+   "ref_id": 24767,
+   "expression": "second food item from left",
+   "patch_m": 1.282651662826538,
+   "mask_m": 1.3101557493209839,
+   "ratio": 0.9790070100377758
+  },
+  {
+   "ref_id": 24900,
+   "expression": "batter",
+   "patch_m": 1.360030174255371,
+   "mask_m": 1.7371253967285156,
+   "ratio": 0.7829199761955479
+  },
+  {
+   "ref_id": 24920,
+   "expression": "man on right",
+   "patch_m": 1.4557385444641113,
+   "mask_m": 1.4614156484603882,
+   "ratio": 0.9961153392587128
+  },
+  {
+   "ref_id": 24921,
+   "expression": "man in black",
+   "patch_m": 2.1044349670410156,
+   "mask_m": 2.2065491676330566,
+   "ratio": 0.9537222183444125
+  },
+  {
+   "ref_id": 25427,
+   "expression": "second bowl of soup from the left",
+   "patch_m": 1.0614995956420898,
+   "mask_m": 1.0365369319915771,
+   "ratio": 1.0240827537158277
+  },
+  {
+   "ref_id": 25587,
+   "expression": "right most vase",
+   "patch_m": 0.6744500398635864,
+   "mask_m": 0.6854357719421387,
+   "ratio": 0.9839726309477183
+  },
+  {
+   "ref_id": 25956,
+   "expression": "dog in party hat",
+   "patch_m": 1.0562503337860107,
+   "mask_m": 1.1261670589447021,
+   "ratio": 0.9379162047021617
+  },
+  {
+   "ref_id": 26589,
+   "expression": "bag hanging up on fence left",
+   "patch_m": 4.000307083129883,
+   "mask_m": 3.9844467639923096,
+   "ratio": 1.0039805574216485
+  },
+  {
+   "ref_id": 26642,
+   "expression": "green pants kid",
+   "patch_m": 2.886554718017578,
+   "mask_m": 2.927931547164917,
+   "ratio": 0.98586823889807
+  },
+  {
+   "ref_id": 26808,
+   "expression": "right chair",
+   "patch_m": 1.5517520904541016,
+   "mask_m": 1.6029309034347534,
+   "ratio": 0.9680717285623566
+  },
+  {
+   "ref_id": 27292,
+   "expression": "orange shirt",
+   "patch_m": 2.1577651500701904,
+   "mask_m": 2.2699692249298096,
+   "ratio": 0.9505702219980147
+  },
+  {
+   "ref_id": 27321,
+   "expression": "the exposed wood to the top of the sandwhich",
+   "patch_m": 0.7796837091445923,
+   "mask_m": 0.7840845584869385,
+   "ratio": 0.994387277118633
+  },
+  {
+   "ref_id": 27478,
+   "expression": "guy under frisbee",
+   "patch_m": 2.319838285446167,
+   "mask_m": 2.331806182861328,
+   "ratio": 0.9948675419496162
+  },
+  {
+   "ref_id": 27939,
+   "expression": "old person in glasses no hat light blue blanket",
+   "patch_m": 4.030449390411377,
+   "mask_m": 4.036467552185059,
+   "ratio": 0.9985090523593027
+  },
+  {
+   "ref_id": 28318,
+   "expression": "guys arm far right",
+   "patch_m": 1.5752642154693604,
+   "mask_m": 1.6382347345352173,
+   "ratio": 0.9615619680511033
+  },
+  {
+   "ref_id": 28319,
+   "expression": "man",
+   "patch_m": 2.6242711544036865,
+   "mask_m": 2.5801000595092773,
+   "ratio": 1.0171199154589416
+  },
+  {
+   "ref_id": 28578,
+   "expression": "europe",
+   "patch_m": 0.30781489610671997,
+   "mask_m": 0.28178176283836365,
+   "ratio": 1.09238757329831
+  },
+  {
+   "ref_id": 28599,
+   "expression": "woman in yellow hoodie",
+   "patch_m": 1.7031571865081787,
+   "mask_m": 1.7334388494491577,
+   "ratio": 0.982530873269281
+  },
+  {
+   "ref_id": 28729,
+   "expression": "person on left",
+   "patch_m": 1.3313676118850708,
+   "mask_m": 1.3103103637695312,
+   "ratio": 1.0160704278144923
+  },
+  {
+   "ref_id": 28822,
+   "expression": "far left lounge chair",
+   "patch_m": 4.6058244705200195,
+   "mask_m": 2.9118738174438477,
+   "ratio": 1.5817390310419377
+  },
+  {
+   "ref_id": 29220,
+   "expression": "white train on left",
+   "patch_m": 19.81776237487793,
+   "mask_m": 19.197359085083008,
+   "ratio": 1.0323171164869753
+  },
+  {
+   "ref_id": 29592,
+   "expression": "lttle girl",
+   "patch_m": 1.1121370792388916,
+   "mask_m": 1.0813238620758057,
+   "ratio": 1.0284958264991342
+  },
+  {
+   "ref_id": 30144,
+   "expression": "woman in the black and white dres on the right",
+   "patch_m": 1.6845767498016357,
+   "mask_m": 1.6348847150802612,
+   "ratio": 1.0303948249457668
+  },
+  {
+   "ref_id": 30295,
+   "expression": "bed",
+   "patch_m": 0.6753917336463928,
+   "mask_m": 0.7575423717498779,
+   "ratio": 0.8915563786699852
+  },
+  {
+   "ref_id": 30602,
+   "expression": "man",
+   "patch_m": 3.0829720497131348,
+   "mask_m": 3.0537831783294678,
+   "ratio": 1.0095582658227997
+  },
+  {
+   "ref_id": 30718,
+   "expression": "apple in the middle",
+   "patch_m": 0.6414733529090881,
+   "mask_m": 0.6622540950775146,
+   "ratio": 0.9686211949116084
+  },
+  {
+   "ref_id": 30861,
+   "expression": "woman on right",
+   "patch_m": 1.1037200689315796,
+   "mask_m": 1.0257964134216309,
+   "ratio": 1.0759640553333851
+  },
+  {
+   "ref_id": 31214,
+   "expression": "man far left",
+   "patch_m": 2.475524425506592,
+   "mask_m": 2.503326892852783,
+   "ratio": 0.9888937927261637
+  },
+  {
+   "ref_id": 31519,
+   "expression": "elephant in back",
+   "patch_m": 3.180424690246582,
+   "mask_m": 3.164566993713379,
+   "ratio": 1.0050110162195034
+  },
+  {
+   "ref_id": 31949,
+   "expression": "left cup",
+   "patch_m": 0.8091200590133667,
+   "mask_m": 0.8552677631378174,
+   "ratio": 0.9460429749448952
+  },
+  {
+   "ref_id": 32013,
+   "expression": "elephant on the right edge of photo",
+   "patch_m": 3.7365987300872803,
+   "mask_m": 3.7608025074005127,
+   "ratio": 0.9935641987938467
+  },
+  {
+   "ref_id": 32016,
+   "expression": "glazed donut",
+   "patch_m": 0.6520957946777344,
+   "mask_m": 0.6700283885002136,
+   "ratio": 0.973236068605064
+  },
+  {
+   "ref_id": 32412,
+   "expression": "guy with phone",
+   "patch_m": 1.880856990814209,
+   "mask_m": 1.981593132019043,
+   "ratio": 0.9491640642182717
+  },
+  {
+   "ref_id": 32993,
+   "expression": "hotdog in bottom left corner",
+   "patch_m": 0.650870680809021,
+   "mask_m": 0.6366095542907715,
+   "ratio": 1.0224016847094566
+  },
+  {
+   "ref_id": 33133,
+   "expression": "orange shirt botttom right",
+   "patch_m": 0.9796410799026489,
+   "mask_m": 1.084516167640686,
+   "ratio": 0.9032978107037464
+  },
+  {
+   "ref_id": 33784,
+   "expression": "bird on left",
+   "patch_m": 2.6780261993408203,
+   "mask_m": 2.7435057163238525,
+   "ratio": 0.9761329030249767
+  },
+  {
+   "ref_id": 34903,
+   "expression": "leather chair on left",
+   "patch_m": 2.158750057220459,
+   "mask_m": 2.345421314239502,
+   "ratio": 0.9204103519117328
+  },
+  {
+   "ref_id": 35053,
+   "expression": "woman top right gray dress not running",
+   "patch_m": 5.06744384765625,
+   "mask_m": 5.105001449584961,
+   "ratio": 0.9926429791843125
+  },
+  {
+   "ref_id": 35719,
+   "expression": "blurry person",
+   "patch_m": 3.3518035411834717,
+   "mask_m": 3.4132461547851562,
+   "ratio": 0.9819987745344572
+  },
+  {
+   "ref_id": 36468,
+   "expression": "person on top with green shirt",
+   "patch_m": 1.123176097869873,
+   "mask_m": 1.129056453704834,
+   "ratio": 0.9947917964459037
+  },
+  {
+   "ref_id": 36688,
+   "expression": "man with blue plaid shirt",
+   "patch_m": 1.5852079391479492,
+   "mask_m": 1.5499060153961182,
+   "ratio": 1.0227768157560242
+  },
+  {
+   "ref_id": 37543,
+   "expression": "second cake layer from left",
+   "patch_m": 0.9790586829185486,
+   "mask_m": 0.9701326489448547,
+   "ratio": 1.0092008386517062
+  },
+  {
+   "ref_id": 37839,
+   "expression": "guy on left",
+   "patch_m": 1.750869870185852,
+   "mask_m": 1.548994779586792,
+   "ratio": 1.1303265144979455
+  },
+  {
+   "ref_id": 37848,
+   "expression": "orange shirt guy",
+   "patch_m": 1.165919542312622,
+   "mask_m": 1.1940505504608154,
+   "ratio": 0.9764406891003594
+  },
+  {
+   "ref_id": 37849,
+   "expression": "the woman throwing the frisbee",
+   "patch_m": 3.111649990081787,
+   "mask_m": 3.197993278503418,
+   "ratio": 0.9730007911517445
+  },
+  {
+   "ref_id": 37942,
+   "expression": "food left",
+   "patch_m": 0.5591728091239929,
+   "mask_m": 0.5630769729614258,
+   "ratio": 0.9930663763128166
+  },
+  {
+   "ref_id": 38111,
+   "expression": "chair far left",
+   "patch_m": 2.054358959197998,
+   "mask_m": 2.287684679031372,
+   "ratio": 0.8980079195476509
+  },
+  {
+   "ref_id": 38675,
+   "expression": "pillows bottom left pink or white",
+   "patch_m": 1.087125539779663,
+   "mask_m": 1.0830851793289185,
+   "ratio": 1.0037304180020707
+  },
+  {
+   "ref_id": 39284,
+   "expression": "man on right",
+   "patch_m": 3.5898752212524414,
+   "mask_m": 3.6109988689422607,
+   "ratio": 0.9941501926595709
+  },
+  {
+   "ref_id": 39333,
+   "expression": "second person from the left",
+   "patch_m": 3.073385715484619,
+   "mask_m": 3.099208116531372,
+   "ratio": 0.9916680648488836
+  },
+  {
+   "ref_id": 40483,
+   "expression": "woman",
+   "patch_m": 2.3893113136291504,
+   "mask_m": 2.401484251022339,
+   "ratio": 0.9949310775667147
+  },
+  {
+   "ref_id": 40680,
+   "expression": "left kitten",
+   "patch_m": 0.7092832922935486,
+   "mask_m": 0.7816702723503113,
+   "ratio": 0.9073944825365932
+  },
+  {
+   "ref_id": 40681,
+   "expression": "right cat",
+   "patch_m": 0.77508944272995,
+   "mask_m": 0.7790540456771851,
+   "ratio": 0.9949110039679097
+  },
+  {
+   "ref_id": 41976,
+   "expression": "pink donut",
+   "patch_m": 0.5875722169876099,
+   "mask_m": 0.566498339176178,
+   "ratio": 1.0372002464156882
+  },
+  {
+   "ref_id": 42133,
+   "expression": "arm on right",
+   "patch_m": 2.8572824001312256,
+   "mask_m": 1.1754275560379028,
+   "ratio": 2.430845172425998
+  },
+  {
+   "ref_id": 42500,
+   "expression": "koo koo dog",
+   "patch_m": 1.5650408267974854,
+   "mask_m": 1.6416101455688477,
+   "ratio": 0.9533571847262008
+  },
+  {
+   "ref_id": 42547,
+   "expression": "bottom front boat",
+   "patch_m": 1.6825536489486694,
+   "mask_m": 1.628877878189087,
+   "ratio": 1.0329526058879606
+  },
+  {
+   "ref_id": 42752,
+   "expression": "right cow",
+   "patch_m": 4.098282337188721,
+   "mask_m": 4.146595478057861,
+   "ratio": 0.988348720986941
+  },
+  {
+   "ref_id": 42762,
+   "expression": "man bottom right red shirt blue scarf on head",
+   "patch_m": 2.5801546573638916,
+   "mask_m": 2.6889595985412598,
+   "ratio": 0.9595364165246685
+  },
+  {
+   "ref_id": 42884,
+   "expression": "sandwich closest to you",
+   "patch_m": 0.9357534050941467,
+   "mask_m": 0.8913542032241821,
+   "ratio": 1.049810952491574
+  },
+  {
+   "ref_id": 42956,
+   "expression": "top right ight part of pie",
+   "patch_m": 1.3162643909454346,
+   "mask_m": 1.3216581344604492,
+   "ratio": 0.9959189571233437
+  },
+  {
+   "ref_id": 43077,
+   "expression": "green bottle in center",
+   "patch_m": 0.8581549525260925,
+   "mask_m": 0.8608933687210083,
+   "ratio": 0.996819099444355
+  },
+  {
+   "ref_id": 43376,
+   "expression": "couch by window",
+   "patch_m": 6.2366437911987305,
+   "mask_m": 5.8697638511657715,
+   "ratio": 1.062503356069443
+  },
+  {
+   "ref_id": 43543,
+   "expression": "right guy",
+   "patch_m": 2.4568114280700684,
+   "mask_m": 2.49165415763855,
+   "ratio": 0.9860162256219765
+  },
+  {
+   "ref_id": 43584,
+   "expression": "red shirt",
+   "patch_m": 1.3454233407974243,
+   "mask_m": 1.3564105033874512,
+   "ratio": 0.9918998248962332
+  },
+  {
+   "ref_id": 43764,
+   "expression": "left person",
+   "patch_m": 2.160722017288208,
+   "mask_m": 2.181852340698242,
+   "ratio": 0.9903154200603365
+  },
+  {
+   "ref_id": 43991,
+   "expression": "second person",
+   "patch_m": 4.5710577964782715,
+   "mask_m": 4.644026756286621,
+   "ratio": 0.9842875668815707
+  },
+  {
+   "ref_id": 44036,
+   "expression": "shirtless guy",
+   "patch_m": 1.8269565105438232,
+   "mask_m": 1.8886675834655762,
+   "ratio": 0.9673256037949689
+  },
+  {
+   "ref_id": 44657,
+   "expression": "crouching",
+   "patch_m": 2.5927090644836426,
+   "mask_m": 2.614401340484619,
+   "ratio": 0.9917027750617067
+  },
+  {
+   "ref_id": 44960,
+   "expression": "white folded shirt with bees",
+   "patch_m": 0.644758939743042,
+   "mask_m": 0.6540054082870483,
+   "ratio": 0.985861785809655
+  },
+  {
+   "ref_id": 45042,
+   "expression": "girl standing",
+   "patch_m": 1.6477311849594116,
+   "mask_m": 1.6486610174179077,
+   "ratio": 0.9994360074941588
+  },
+  {
+   "ref_id": 45045,
+   "expression": "blue shirt standin",
+   "patch_m": 2.734816551208496,
+   "mask_m": 2.7389156818389893,
+   "ratio": 0.9985033746538189
+  },
+  {
+   "ref_id": 45258,
+   "expression": "bear middle one",
+   "patch_m": 1.1603423357009888,
+   "mask_m": 1.1615104675292969,
+   "ratio": 0.9989942993533301
+  },
+  {
+   "ref_id": 45373,
+   "expression": "man in green",
+   "patch_m": 4.180058002471924,
+   "mask_m": 4.268087387084961,
+   "ratio": 0.9793749807280399
+  },
+  {
+   "ref_id": 46104,
+   "expression": "center person",
+   "patch_m": 2.1509525775909424,
+   "mask_m": 2.1477062702178955,
+   "ratio": 1.0015115229759597
+  },
+  {
+   "ref_id": 46267,
+   "expression": "full bike on right at front",
+   "patch_m": 3.0673444271087646,
+   "mask_m": 3.0202081203460693,
+   "ratio": 1.0156069730576363
+  },
+  {
+   "ref_id": 46567,
+   "expression": "second from right",
+   "patch_m": 1.9212849140167236,
+   "mask_m": 1.9642490148544312,
+   "ratio": 0.9781269581846315
+  },
+  {
+   "ref_id": 46856,
+   "expression": "sandwich on the right",
+   "patch_m": 1.03079354763031,
+   "mask_m": 1.0309302806854248,
+   "ratio": 0.9998673692511739
+  },
+  {
+   "ref_id": 46945,
+   "expression": "man in a tie",
+   "patch_m": 2.0514707565307617,
+   "mask_m": 2.0560243129730225,
+   "ratio": 0.9977852613835698
+  },
+  {
+   "ref_id": 47832,
+   "expression": "left bird",
+   "patch_m": 0.8964699506759644,
+   "mask_m": 0.9208083152770996,
+   "ratio": 0.9735684786970987
+  },
+  {
+   "ref_id": 47891,
+   "expression": "bald man in background wearing yellow striped shirt and jeans",
+   "patch_m": 2.009955644607544,
+   "mask_m": 2.191589117050171,
+   "ratio": 0.9171224792870383
+  },
+  {
+   "ref_id": 48043,
+   "expression": "that was closemiddle plate",
+   "patch_m": 0.8902226686477661,
+   "mask_m": 0.9132781624794006,
+   "ratio": 0.9747552336420235
+  },
+  {
+   "ref_id": 48270,
+   "expression": "wine glass on left",
+   "patch_m": 0.925042450428009,
+   "mask_m": 0.7598520517349243,
+   "ratio": 1.2173981083763812
+  },
+  {
+   "ref_id": 48387,
+   "expression": "pepperoni pizza",
+   "patch_m": 1.4417425394058228,
+   "mask_m": 1.372257947921753,
+   "ratio": 1.0506352261171468
+  },
+  {
+   "ref_id": 48452,
+   "expression": "black cat",
+   "patch_m": 1.4935379028320312,
+   "mask_m": 1.5027693510055542,
+   "ratio": 0.9938570425545704
+  },
+  {
+   "ref_id": 48786,
+   "expression": "right giraffe",
+   "patch_m": 3.631507158279419,
+   "mask_m": 3.564645528793335,
+   "ratio": 1.0187568802973566
+  },
+  {
+   "ref_id": 48927,
+   "expression": "flowery bush behind hydrant to our left",
+   "patch_m": 4.430651664733887,
+   "mask_m": 4.50606632232666,
+   "ratio": 0.9832637488669199
+  },
+  {
+   "ref_id": 49120,
+   "expression": "cut off person on left",
+   "patch_m": 1.4502476453781128,
+   "mask_m": 1.4716811180114746,
+   "ratio": 0.9854360619491248
+  },
+  {
+   "ref_id": 49260,
+   "expression": "left orange behind the one in the very bottom left",
+   "patch_m": 0.4418512284755707,
+   "mask_m": 0.412405401468277,
+   "ratio": 1.071400197239072
+  },
+  {
+   "ref_id": 49264,
+   "expression": "orange below big one left",
+   "patch_m": 0.43829208612442017,
+   "mask_m": 0.5220465660095215,
+   "ratio": 0.8395651167187761
+  },
+  {
+   "ref_id": 49326,
+   "expression": "third person from left",
+   "patch_m": 3.05395245552063,
+   "mask_m": 3.1021392345428467,
+   "ratio": 0.9844665969581091
+  },
+  {
+   "ref_id": 49449,
+   "expression": "child",
+   "patch_m": 3.5480403900146484,
+   "mask_m": 3.5537986755371094,
+   "ratio": 0.9983796815610015
+  },
+  {
+   "ref_id": 49450,
+   "expression": "person blue coat",
+   "patch_m": 2.104731559753418,
+   "mask_m": 2.4340243339538574,
+   "ratio": 0.8647126203272042
+  },
+  {
+   "ref_id": 49588,
+   "expression": "older male",
+   "patch_m": 1.0957480669021606,
+   "mask_m": 0.880314826965332,
+   "ratio": 1.244722948356421
+  },
+  {
+   "ref_id": 49763,
+   "expression": "man holding a white cord",
+   "patch_m": 1.0246273279190063,
+   "mask_m": 0.48022401332855225,
+   "ratio": 2.133644506481588
+  },
+  {
+   "ref_id": 49767,
+   "expression": "second from right bottle",
+   "patch_m": 0.5523275136947632,
+   "mask_m": 0.561365008354187,
+   "ratio": 0.983900858576989
+  }
+ ]
+}
