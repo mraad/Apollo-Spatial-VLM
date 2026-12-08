@@ -4,7 +4,7 @@ For each saved VLM point that hit its RefCOCO box, compare the demo's patch medi
 median depth inside the object's COCO mask. The ratio is scale-free, so the model's metric scale doesn't matter.
 If big gaps are rare, mask-based depth (SAM 3, to-do L5) isn't worth adding.
 
-Usage (repo root; needs eval/data/refcoco_sample.json and the RefCOCO parquet from prepare_refcoco.py):
+Usage (repo root; needs eval/data/refcoco_sample.json with segmentation, from prepare_refcoco.py):
   .venv/bin/python eval/target_depth_eval.py --points eval/results/vlm-qwen3.6-27b-fp8-384.json   # DA3 depth
 """
 
@@ -15,7 +15,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -61,8 +60,6 @@ def main() -> None:
     from depth_eval import DA3, MoGe3
 
     samples = {s["ref_id"]: s for s in json.loads((DATA / "refcoco_sample.json").read_text())}
-    df = pd.read_parquet(next((DATA / "refcoco" / "data").glob("validation-*.parquet")), columns=["ref_id", "raw_anns"])
-    polygons = {int(r.ref_id): json.loads(r.raw_anns)["segmentation"] for r in df.itertuples() if int(r.ref_id) in samples}
     model = DA3(gt_focal=False) if args.depth == "da3" else MoGe3("l")
 
     rows = []
@@ -74,7 +71,7 @@ def main() -> None:
         depth, _ = model(rgb, focal_px=None)
         x, y = rec["point_0_1000"]
         patch = patch_median(depth, x, y)
-        whole = mask_median(depth, polygons[rec["ref_id"]], s["width"], s["height"])
+        whole = mask_median(depth, s["segmentation"], s["width"], s["height"])
         if patch is None or whole is None:
             continue
         rows.append({"ref_id": rec["ref_id"], "expression": rec["expression"], "patch_m": patch, "mask_m": whole,
