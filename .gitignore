@@ -4,5 +4,6 @@ __pycache__/
 .venv-vlm/
 eval/data/
 eval/.venv-moge/
-tasks/
+tasks/*
+!tasks/todo.md
 .DS_Store
