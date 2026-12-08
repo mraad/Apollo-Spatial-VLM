@@ -209,12 +209,9 @@ def confidence_text(confidence: float | None) -> str:
     return "" if confidence is None else f" {confidence * 100:.0f}%"
 
 
-def valid_depth_mask(depth_m: np.ndarray, sky_mask: np.ndarray | None = None) -> tuple[np.ndarray, float, float]:
-    """Finite, positive, non-sky depth inside the 1st-99th percentile; returns (mask, near, far)."""
+def valid_depth_mask(depth_m: np.ndarray) -> tuple[np.ndarray, float, float]:
+    """Finite, positive depth inside the 1st-99th percentile; returns (mask, near, far). Sky is zeroed by the caller."""
     valid = np.isfinite(depth_m) & (depth_m > 0.0)
-    if sky_mask is not None:
-        valid &= ~sky_mask.astype(bool)
-
     if not np.any(valid):
         raise ValueError("No valid depth pixels remained after filtering.")
 

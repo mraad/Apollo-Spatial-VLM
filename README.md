@@ -72,6 +72,8 @@ Start the VLM server (Linux, runs in a tmux session):
 ./run-vlm.sh
 ```
 
+It listens on `127.0.0.1` only, where the demo calls it. vLLM has no API key, so set `HOST=0.0.0.0` only on a network you trust.
+
 vLLM runs with CUDA graphs: on an RTX PRO 6000 server that made requests 26–27% faster for the cost of a longer first start (~166 s, then ~65 s once kernels are cached). On a Jetson the gain is ~2% and startup doubles, so set `ENFORCE_EAGER=1` in `.env.vlm` there.
 
 The default VLM is `Qwen/Qwen3-VL-8B-Instruct`. On a GPU with room for about 56 GB of weights, set `VLM_MODEL=Qwen/Qwen3.6-27B` in `.env.vlm`: it follows the demo's output format far more reliably (see [`eval/README.md`](eval/README.md)). On GPUs with native FP8 (Hopper, Blackwell) use `VLM_MODEL=Qwen/Qwen3.6-27B-FP8` instead: same accuracy, ~40% faster, 31 GB of weights. On a Jetson it runs (weight-only FP8) but slowly.

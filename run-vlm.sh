@@ -9,7 +9,8 @@ SERVICE="${VLM_SERVICE_NAME:-vllm}"
 SESSION_NAME="${TMUX_SESSION_NAME:-$(basename "$REPO_DIR")-${SERVICE}}"
 LOG_DIR="${LOG_DIR:-$HOME/logs/$(basename "$REPO_DIR")}"
 LOG_FILE="${LOG_FILE:-$LOG_DIR/${SERVICE}.log}"
-HOST="${HOST:-0.0.0.0}"
+# Loopback only: the demo calls the VLM on 127.0.0.1, and vLLM has no API key. HOST=0.0.0.0 exposes it.
+HOST="${HOST:-127.0.0.1}"
 
 mkdir -p "$LOG_DIR"
 
