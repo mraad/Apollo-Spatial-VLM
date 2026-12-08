@@ -174,8 +174,9 @@ If you started the demo in tmux too, stop its session separately. These commands
 
 1. Upload an image.
 2. Enter a prompt like `select the chair near the desk and the closest door`.
-3. Click `Run Demo`.
-4. Inspect:
+3. Optional: if you know how far one of the prompt's targets is from the camera, enter its name and distance under "Known distance". The demo then scales all depth by `known / measured`. Monocular metric depth is often off by 10–30% in scale (`eval/README.md`), and one known distance removes that error. The name matches a target label exactly, or as a part of it ("door" matches "red door"). The status line shows the factor, or why no rescale was done. API: form fields `ref_label` and `ref_distance_m`; the response `meta` has `scale_source` (`model` or `reference`), `scale_factor` and `scale_note`.
+4. Click `Run Demo`.
+5. Inspect:
    - the 2D target overlay
    - the 3D point cloud
    - labeled 3D targets

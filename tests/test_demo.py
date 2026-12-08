@@ -19,6 +19,7 @@ from demo import (
     parse_molmo_points,
     parse_vlm_models,
     parse_vlm_targets,
+    reference_scale,
     split_target_phrases,
 )
 
@@ -231,6 +232,59 @@ class DepthOutputTest(unittest.TestCase):
         self.assertTrue((decoded[invalid] == 0).all())
         self.assertEqual(decoded[0, :3].tolist(), [0, 0, 0])
         self.assertEqual(decoded[-1, -1], 2)
+
+
+class ReferenceScaleTest(unittest.TestCase):
+    def _infer(self, **kwargs):
+        runtime = DemoRuntime(model_dir="x", device="cpu", process_res=504)
+        rgb = np.zeros((32, 32, 3), dtype=np.uint8)
+        depth = np.full((32, 32), 2.0, dtype=np.float32)
+        depth[:, 16:] = 4.0
+        targets = [
+            {"label": "red door", "x": 250, "y": 500, "confidence": 0.9, "color": "#ffaa44"},
+            {"label": "cup", "x": 750, "y": 500, "confidence": 0.9, "color": "#44aaff"},
+        ]
+        with patch.object(runtime, "predict_depth", return_value=(rgb, depth, np.zeros((32, 32), bool), 28, 60, "assumed")), \
+             patch.object(runtime, "query_vlm_targets", return_value=targets):
+            return runtime.infer_image(Image.fromarray(rgb), "find the door and the cup", **kwargs)
+
+    def test_known_distance_rescales_depth_and_every_target(self):
+        base = self._infer()
+        door = base["targets_3d"][0]["position"]
+        distance = float(np.linalg.norm([door["x"], door["y"], door["z"]]))
+        result = self._infer(ref_label=" Door ", ref_m=3.0)
+        scale = 3.0 / distance
+        self.assertEqual(result["meta"]["scale_source"], "reference")
+        self.assertAlmostEqual(result["meta"]["scale_factor"], scale)
+        for scaled, original in zip(result["targets_3d"], base["targets_3d"]):
+            for axis in "xyz":
+                self.assertAlmostEqual(scaled["position"][axis], original["position"][axis] * scale, places=5)
+        decoded = lambda r: np.frombuffer(base64.b64decode(r["depth"]), dtype="<f2").astype(np.float32)
+        np.testing.assert_allclose(decoded(result), decoded(base) * scale, rtol=2e-3)
+        self.assertAlmostEqual(result["meta"]["depth_far_m"], base["meta"]["depth_far_m"] * scale, places=5)
+        self.assertEqual(base["meta"]["scale_source"], "model")
+        self.assertIsNone(base["meta"]["scale_note"])
+
+    def test_bad_or_unmatched_reference_leaves_scale_alone_with_a_note(self):
+        targets = [{"label": "cup", "position": {"x": 0.0, "y": 0.0, "z": -2.0}}]
+        self.assertEqual(reference_scale(targets, "cup", 3.0), (1.5, None))
+        self.assertEqual(reference_scale(targets, "cup", 2.0), (1.0, None))  # accepted, even though the factor is 1
+        self.assertEqual(reference_scale(targets, "", None), (None, None))
+        self.assertIn("without a reference target", reference_scale(targets, " ", 3.0)[1])
+        for bad in (None, 0.0, -1.0, float("nan"), float("inf")):
+            scale, note = reference_scale(targets, "cup", bad)
+            self.assertIsNone(scale)
+            self.assertIn("positive", note)
+        scale, note = reference_scale(targets, "door", 3.0)
+        self.assertIsNone(scale)
+        self.assertIn("'door'", note)
+        result = self._infer(ref_label="window", ref_m=3.0)
+        self.assertEqual((result["meta"]["scale_source"], result["meta"]["scale_factor"]), ("model", 1.0))
+        self.assertIn("window", result["meta"]["scale_note"])
+        # A factor that would overflow float16 everywhere keeps the model scale instead of failing.
+        result = self._infer(ref_label="door", ref_m=1e6)
+        self.assertEqual((result["meta"]["scale_source"], result["meta"]["scale_factor"]), ("model", 1.0))
+        self.assertIn("65 km", result["meta"]["scale_note"])
 
 
 if __name__ == "__main__":

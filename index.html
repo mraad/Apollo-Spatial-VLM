@@ -311,6 +311,12 @@
           </div>
 
           <div class="panel">
+            <label for="ref-label">Known distance (optional)</label>
+            <input id="ref-label" name="ref_label" type="text" placeholder="A target from the prompt, e.g. door" />
+            <input id="ref-distance" class="spaced" name="ref_distance_m" type="number" min="0.01" step="any" placeholder="Its distance from the camera, metres" />
+          </div>
+
+          <div class="panel">
             <label for="depth-model">Depth model</label>
             <select id="depth-model" name="depth_model"></select>
             <label for="vlm" class="spaced">VLM</label>
