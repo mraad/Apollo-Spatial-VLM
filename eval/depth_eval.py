@@ -8,6 +8,7 @@ Usage (repo root):
   .venv/bin/python eval/depth_eval.py --model da3-gt-focal   # DA3 with the true focal length (what EXIF would give)
   eval/.venv-moge/bin/python eval/depth_eval.py --model moge3-l   # or moge3-g
   eval/.venv-moge/bin/python eval/depth_eval.py --model moge3-l-gt-focal   # MoGe-3 L given the true FOV (fov_x)
+  .venv/bin/python eval/depth_eval.py --model da3 --fov-from eval/results/fov-geocalib.json   # DA3, per-frame estimated FOV
   .venv/bin/python eval/depth_eval.py --rescore eval/results/depth-da3.json   # summary from saved rows
 """
 
@@ -148,6 +149,7 @@ def main() -> None:
     parser.add_argument("--rescore", type=Path, help="recompute the summary of a saved results JSON and exit")
     parser.add_argument("--model", choices=["da3", "da3-gt-focal", "moge3-l", "moge3-g", "moge3-l-gt-focal"])
     parser.add_argument("--crops", default="1.0,0.5", help="centre-crop fractions; 1.0 = full frame")
+    parser.add_argument("--fov-from", type=Path, help="da3 only: per-frame pred_hfov rows of a saved results JSON")
     parser.add_argument("--out", type=Path, help="results path (default eval/results/depth-<model>.json)")
     parser.add_argument("--limit", type=int, default=0, help="first N frames only (smoke test)")
     args = parser.parse_args()
@@ -162,8 +164,13 @@ def main() -> None:
     if args.limit:
         frames = frames[:: max(1, len(frames) // args.limit)][: args.limit]
 
+    fov_from = {}
+    if args.fov_from:
+        if args.model != "da3":
+            parser.error("--fov-from works with --model da3 only")
+        fov_from = {(r["frame"], r["crop"]): r["pred_hfov"] for r in json.loads(args.fov_from.read_text())["rows"]}
     if args.model.startswith("da3"):
-        model = DA3(gt_focal=args.model == "da3-gt-focal")
+        model = DA3(gt_focal=args.model == "da3-gt-focal" or bool(fov_from))
     else:
         model = MoGe3(args.model[len("moge3-")], gt_focal=args.model.endswith("-gt-focal"))
     crops = [float(c) for c in args.crops.split(",")]
@@ -178,7 +185,13 @@ def main() -> None:
             rgb, gt, mask = centre_crop(rgb_full, gt_full, mask_full, frac)
             torch.cuda.synchronize()
             started = time.perf_counter()
-            pred, fov = model(rgb, focal_px=(DIODE_FX + DIODE_FY) / 2)
+            focal_px = (DIODE_FX + DIODE_FY) / 2
+            if fov_from:
+                if (depth_path.name, frac) not in fov_from:
+                    continue
+                fov = fov_from[(depth_path.name, frac)]
+                focal_px = rgb.shape[1] / 2 / math.tan(math.radians(fov) / 2)
+            pred, fov = model(rgb, focal_px=focal_px)
             torch.cuda.synchronize()
             latencies.append(time.perf_counter() - started)
             if pred.shape != gt.shape:
@@ -188,13 +201,13 @@ def main() -> None:
                 continue
             row = {"frame": depth_path.name, "scene": scene, "crop": frac, **metrics(pred, gt, valid)}
             row["gt_hfov"] = hfov_deg(DIODE_FX, rgb.shape[1])
-            if fov is not None:
-                row["pred_hfov"] = fov
+            if fov is not None or fov_from:
+                row["pred_hfov"] = fov if fov is not None else fov_from[(depth_path.name, frac)]
             rows.append(row)
         if (i + 1) % 50 == 0:
             print(f"[{i + 1}/{len(frames)}]", flush=True)
 
-    summary = {"model": args.model, "frames": len(frames), "latency_median_s": round(statistics.median(latencies), 4)}
+    summary = {"model": args.model, **({"fov_from": args.fov_from.name} if fov_from else {}), "frames": len(frames), "latency_median_s": round(statistics.median(latencies), 4)}
     summarize(summary, rows, crops)
     soh = np.asarray(Image.open(SOH_IMAGE).convert("RGB"))
     soh_depth, _ = model(soh, focal_px=None)
@@ -205,7 +218,8 @@ def main() -> None:
     # None when the model masks the bridge as invalid (MoGe marks far/sky pixels inf).
     summary["soh_bridge_depth_m"] = round(float(np.median(patch)), 2) if patch.size else None
 
-    out = args.out or REPO / "eval" / "results" / f"depth-{args.model}.json"
+    name = f"{args.model}-fov-{args.fov_from.stem.removeprefix('fov-').removeprefix('depth-')}" if fov_from else args.model
+    out = args.out or REPO / "eval" / "results" / f"depth-{name}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"summary": summary, "rows": rows}, indent=1))
     print(json.dumps(summary, indent=1))
