@@ -8,7 +8,7 @@ Research branch: `research/two-view-localization`. Investigated 2026-10-15 again
 
 Build a two-image measurement mode: use DA3 or MoGe to understand the scene and suggest a second viewpoint, match the **same physical surface point** at high resolution, then triangulate with calibrated cameras. Fuse the reconstructed surfaces into **one Gaussian-splat scene** and return measured target positions, uncertainty ellipsoids and supporting observations in that same frame. Add GPS georeferencing only when the world-frame position and orientation are sufficiently constrained.
 
-For a calibrated stereo pair, compare **FoundationStereo** against the inexpensive OpenCV baseline implemented here. For arbitrary viewpoints, evaluate **DA3's any-view models** and **MapAnything**. A larger single-image model alone cannot establish a 10 cm accuracy guarantee.
+For a calibrated stereo pair, compare **Fast-FoundationStereo** (server) and **NVIDIA ESS** (Jetson Orin) against the inexpensive OpenCV baseline implemented here. For arbitrary viewpoints, evaluate **DA3's any-view models** and **MapAnything**. A larger single-image model alone cannot establish a 10 cm accuracy guarantee.
 
 The proposed Apollo feature is **accuracy-directed capture**: the user chooses a target and a tolerance; the system recommends where to take the second image, then accepts or declines the measurement based on calibrated uncertainty. Triangulation, learned matching, bundle adjustment and active viewpoint selection already exist. This is a new workflow for this application, not a claim of a new scientific invention.
 
@@ -104,7 +104,8 @@ Capabilities and checkpoint notes checked against the authors' sources on 2026-1
 | `DA3-LARGE-1.1`, or `DA3-BASE` | Joint depth/pose and pose-conditioned inference | Closest extension to the bundled code. Large 1.1 is a research checkpoint; Base is Apache 2.0 |
 | `DA3NESTED-GIANT-LARGE-1.1` | Joint geometry plus a learned metric scale | Compare when baseline is unknown; measured scale is preferable when available |
 | MapAnything | Joint metric reconstruction with optional intrinsics, poses and depth | Strong alternative for heterogeneous calibration inputs; evaluate `facebook/map-anything-apache` too |
-| FoundationStereo / Fast-FoundationStereo | Dense correspondence on undistorted, rectified stereo | Preferred learned candidates for a calibrated rig; test accuracy first, then Orin speed |
+| FoundationStereo / Fast-FoundationStereo | Dense correspondence on undistorted, rectified stereo | Preferred learned candidates for a calibrated rig on the server; test accuracy first |
+| NVIDIA ESS | Real-time stereo disparity on rectified pairs (Isaac ROS) | Orin candidate: 8.6 ms with 0.70% AbsRel in an independent Orin benchmark (below) |
 | MASt3R | Matching across more different viewpoints | Candidate for arbitrary image pairs and difficult correspondences |
 | VGGT / VGGT-Ω | Multi-view geometry and pose initialization | Useful comparison; use the updated September 2026 Ω reference checkpoint for new experiments |
 | MoGe-3 L | Monocular geometry/FOV prior already integrated here | Existing DIODE results beat this app's DA3 metric baseline, but do not establish two-view or 10 cm accuracy |
@@ -114,6 +115,8 @@ DA3 distinguishes metric-monocular and any-view models; its authors recommend th
 MapAnything accepts camera-to-world OpenCV poses with an explicit metric-scale flag, unlike DA3's world-to-camera convention. Its Apache and noncommercial model variants share an API. [MapAnything inputs and models](https://github.com/facebookresearch/map-anything).
 
 FoundationStereo requires rectified, undistorted image pairs and known intrinsics/baseline for metric output. Its authors provide Jetson instructions. Fast-FoundationStereo trades some offline accuracy for speed; reported desktop timings do not establish performance on our Orin. Research and commercial distributions have different terms. [FoundationStereo](https://github.com/NVlabs/FoundationStereo), [Fast-FoundationStereo](https://github.com/NVlabs/Fast-FoundationStereo).
+
+An independent Jetson AGX Orin benchmark (TensorRT FP16, Middlebury 2014; [arXiv 2610.27199](https://arxiv.org/abs/2610.27199)) supports this split. Stereo: C-Fast-FoundationStereo 0.33% AbsRel at 768×1152 in ~760 ms; NVIDIA ESS 0.70% in 8.6 ms. Best monocular with the true focal length: Depth Pro 11.98% (803 ms), DA3 Metric-L 12.34% (33 ms), MoGe-2-L 19.24%; even with an oracle scale, monocular stays at 3.8–6.0%. Monocular error did not improve with resolution. These are the authors' numbers on one dataset, not measured here.
 
 MASt3R explicitly couples geometry with correspondence; its repository/checkpoints have noncommercial restrictions. VGGT's checkpoint terms also vary. VGGT-Ω's project asks new comparisons to use its replacement reference checkpoint. [MASt3R](https://github.com/naver/mast3r), [VGGT](https://github.com/facebookresearch/vggt), [VGGT-Ω](https://vggt-omega.github.io/). MoGe is a single-image geometry model; the repository's own [DIODE evaluation](../eval/README.md#depth-metric-depth-against-laser-ground-truth) is the relevant evidence for our existing integration. [MoGe authors' repository](https://github.com/microsoft/MoGe).
 

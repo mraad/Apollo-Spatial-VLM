@@ -20,6 +20,7 @@ const MAX_POINTS = 50000;
   const statusEl = document.getElementById("status");
   const metaEl = document.getElementById("meta");
   const viewerEl = document.getElementById("viewer");
+  const viewerHint = document.getElementById("viewer-hint");
   const submitButton = document.getElementById("submit");
   const promptInput = document.getElementById("prompt");
   const refLabelInput = document.getElementById("ref-label");
@@ -550,6 +551,7 @@ const MAX_POINTS = 50000;
 
     pointsObject = new THREE.Points(geometry, material);
     scene.add(pointsObject);
+    viewerHint.hidden = true;
 
     geometry.computeBoundingSphere();
     const sphere = geometry.boundingSphere;
@@ -663,6 +665,7 @@ const MAX_POINTS = 50000;
       metaEl.textContent = "No targets yet.";
       annotatedPreview.removeAttribute("src");
       resetPointCloud();
+      viewerHint.hidden = false;
     } finally {
       stopBusy();
     }
