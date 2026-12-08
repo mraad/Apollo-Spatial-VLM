@@ -153,6 +153,35 @@ Findings:
 - **The mask median is not ground truth either:** for a large object (couch, car) the depth really varies across it, and gaps of 5–10% there are expected.
 - **Decision for to-do L5 (SAM 3 masks):** worth it only to catch the Qwen misses. A point prompt on a background pixel would segment the background, so it would need a text prompt (the label). Not started; Molmo2 already avoids most of these cases.
 
+## Field of view from the image, for DA3 (2026-12-08, spark1)
+
+To-do L6: without EXIF, the demo gives DA3 a fixed 60° FOV, and DA3's metric depth scales with the focal length. Can a single-image calibration model do better? `eval/fov_eval.py` runs GeoCalib (code Apache-2.0, weights CC BY 4.0) and AnyCalib (`anycalib_pinhole`, Apache-2.0) on all 771 DIODE val frames, full and 32° centre crops. `depth_eval.py --model da3 --fov-from <results>` then reruns DA3 with each per-frame estimate. MoGe-3 L's own saved FOV estimates are the third source.
+
+FOV error (true: 60.0° full, 32.2° crop):
+
+| Estimator | Time per image | Full: mean predicted HFOV / median abs error | Crop: mean predicted HFOV / median abs error |
+|---|---|---|---|
+| GeoCalib | 0.10 s | 45.5° / 15.3° | 34.8° / 5.8° |
+| AnyCalib | 0.06 s | 44.3° / 16.5° | 28.7° / 5.6° |
+| MoGe-3 L | (with its depth) | 53.9° / 6.6° | 40.3° / 8.5° |
+
+DA3 depth with each FOV source (all frames):
+
+| DA3 FOV source | Full: fail / scale / median \|log s\| | Crop: fail / scale / median \|log s\| |
+|---|---|---|
+| 60° guess (demo today) | 0.951 / 0.72 / 0.386 | 0.997 / 0.39 / 0.991 |
+| True focal | 0.942 / 0.73 / 0.367 | 0.751 / 0.80 / 0.296 |
+| MoGe-3 L estimate | 0.745 / 0.82 / 0.273 | 0.896 / 0.64 / 0.509 |
+| GeoCalib | 0.431 / 1.02 / 0.178 | 0.769 / 0.77 / 0.389 |
+| **AnyCalib** | **0.337 / 1.03 / 0.144** | **0.602 / 0.90 / 0.248** |
+| *MoGe-3 L depth, own FOV (for reference)* | *0.453 / 0.91 / 0.177* | *0.792 / 0.75 / 0.396* |
+
+Findings:
+- **All three estimators read DIODE's full frames as narrower than 60°.** On crops, GeoCalib and AnyCalib are within ~6° (median), better than MoGe-3 (8.5°, 47° indoors).
+- **DA3 + AnyCalib has the lowest failure rate of every setup tested here**, below MoGe-3 L on both views and below DA3 with the true focal length.
+- **Part of that is two errors cancelling.** DA3 reads ~27% short even with the true focal length; a narrower FOV means a longer focal length and longer depths. On full frames AnyCalib's 16° underestimate offsets DA3's bias. On crops the estimate is closer to the truth (median error 5.6°), and most of the gain over the 60° guess (failures 0.997 → 0.602) comes from that. But AnyCalib also beats the true focal length there (0.602 vs 0.751), which is only possible through the same cancellation: its mean estimate (28.7°) is narrower than the true 32.2°.
+- **One dataset.** DIODE's camera and DA3's bias may not match everyday photos. Before switching the demo (to-do L7), check a second dataset; AnyCalib would be a new optional dependency (git install, like MoGe).
+
 ## CUDA graphs (2026-10-14)
 
 `run-vlm.sh` used to pass `--enforce-eager`. With CUDA graphs on the RTX PRO 6000 server, Qwen3.6-27B (demo prompt, 384 px) kept its accuracy and got faster:
@@ -179,7 +208,7 @@ No accuracy cost at this sample size (±4%), 31 GB of weights instead of 56 GB. 
 
 1. **VLM:** Qwen3.6-27B follows the demo format more reliably; the demo already sends `enable_thinking: false`. FP8 is faster on Blackwell. Molmo2-8B has a dedicated prompt/parser path and is the tested choice on Orin. Configure endpoints explicitly; the setup default remains Qwen3-VL-8B.
 2. **Depth:** MoGe-3 ViT-L is available on Linux/CUDA with `WITH_MOGE=1 ./setup.sh`; select it in the page or set `DEPTH_MODEL=moge3-l`. DA3 remains the default and the macOS path. ViT-G is also available but did not improve these aggregate accuracy scores.
-3. **Field of view:** the demo uses EXIF focal length when available for either depth model. Passing the true FOV into MoGe helped on crops and hurt on full frames (DIODE only); see the section above.
+3. **Field of view:** the demo uses EXIF focal length when available for either depth model. Passing the true FOV into MoGe helped on crops and hurt on full frames (DIODE only); see the section above. Without EXIF, DA3 gets 60°; AnyCalib's per-image estimate cut DA3's DIODE failures from 95% to 34% (full) and 99.7% to 60% (crops), partly by offsetting DA3's scale bias (section above).
 
 ## Caveats
 
@@ -204,6 +233,9 @@ eval/serve.sh 0 8014 qwen3.6-35b-a3b-nvfp4 nvidia/Qwen3.6-35B-A3B-NVFP4 --gpu-me
 .venv/bin/python eval/vlm_eval.py --url http://127.0.0.1:8014/v1 --model qwen3.6-35b-a3b-nvfp4 --name qwen3.6-35b-a3b-nvfp4-spark1 --no-think
 CUDA_VISIBLE_DEVICES=3 .venv/bin/python eval/depth_eval.py --model da3        # or da3-gt-focal
 .venv/bin/python eval/target_depth_eval.py --points eval/results/vlm-molmo2-8b-384.json   # to-do L4, needs the RefCOCO sample
+uv venv --python 3.12 eval/.venv-calib && uv pip install --python eval/.venv-calib --torch-backend auto "torch<2.15" torchvision huggingface_hub git+https://github.com/cvg/GeoCalib git+https://github.com/javrtg/AnyCalib
+eval/.venv-calib/bin/python eval/fov_eval.py --model anycalib   # or geocalib; writes eval/results/fov-<model>.json
+.venv/bin/python eval/depth_eval.py --model da3 --fov-from eval/results/fov-anycalib.json   # or a depth-moge3-l.json
 .venv/bin/python eval/depth_eval.py --rescore eval/results/depth-da3.json   # recompute a saved summary, no GPU
 uv venv --python 3.12 eval/.venv-moge && uv pip install --python eval/.venv-moge --torch-backend auto torch torchvision git+https://github.com/microsoft/MoGe.git
 CUDA_VISIBLE_DEVICES=3 eval/.venv-moge/bin/python eval/depth_eval.py --model moge3-l   # or moge3-g
