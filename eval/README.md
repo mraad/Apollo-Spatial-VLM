@@ -179,7 +179,7 @@ DA3 depth with each FOV source (all frames):
 Findings:
 - **All three estimators read DIODE's full frames as narrower than 60°.** On crops, GeoCalib and AnyCalib are within ~6° (median), better than MoGe-3 (8.5°, 47° indoors).
 - **DA3 + AnyCalib has the lowest failure rate of every setup tested here**, below MoGe-3 L on both views and below DA3 with the true focal length.
-- **Part of that is two errors cancelling.** DA3 reads ~27% short even with the true focal length; a narrower FOV means a longer focal length and longer depths. On full frames AnyCalib's 16° underestimate offsets DA3's bias. On crops the estimate is close to the truth, and the gain over the 60° guess (failures 0.997 → 0.602) is real.
+- **Part of that is two errors cancelling.** DA3 reads ~27% short even with the true focal length; a narrower FOV means a longer focal length and longer depths. On full frames AnyCalib's 16° underestimate offsets DA3's bias. On crops the estimate is closer to the truth (median error 5.6°), and most of the gain over the 60° guess (failures 0.997 → 0.602) comes from that. But AnyCalib also beats the true focal length there (0.602 vs 0.751), which is only possible through the same cancellation: its mean estimate (28.7°) is narrower than the true 32.2°.
 - **One dataset.** DIODE's camera and DA3's bias may not match everyday photos. Before switching the demo (to-do L7), check a second dataset; AnyCalib would be a new optional dependency (git install, like MoGe).
 
 ## CUDA graphs (2026-10-14)
