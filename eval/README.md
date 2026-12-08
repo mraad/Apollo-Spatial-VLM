@@ -138,6 +138,23 @@ Setup notes for spark1:
 - FlashInfer JIT-compiles the NVFP4/FP8 GEMMs and the sampler. It needs a full CUDA toolkit: with the venv's pip nvcc wheels (13.5, newer than torch's 13.2 headers, and with no `lib64/libcudart.so`) every build failed. `eval/serve.sh` and `run-vlm.sh` now default `CUDA_HOME` to `/usr/local/cuda` when it exists (CUDA 13.0 on spark1).
 - Molmo2 needs `--max-num-batched-tokens 16384`, as on Orin.
 
+## Qwen 4 (2026-12-08, gc1)
+
+`Qwen/Qwen4-35B-A3B-FP8` (Apache 2.0, released 2026-12-03; a mixture-of-experts model with 3B active parameters, 57B weights in total including a 20B n-gram embedding). Same RefCOCO sample, demo prompt and parser at 384 px, `--no-think`, one RTX PRO 6000 on gc1. vLLM 0.35.0 does not load it: it needs a main-branch build (here the wheel of commit `3a1f132`, `0.35.0rc1.dev570`; the recipe says 0.36). MTP speculative decoding and the NVFP4 KV cache from the vLLM recipe were left off, so the numbers compare with the runs above.
+
+| Model (RTX PRO 6000) | Acc. 384 px | Unparsed | Parsed acc. | Latency (median / p90) | Demo request, DA3 + 3 targets |
+|---|---|---|---|---|---|
+| **`Qwen/Qwen4-35B-A3B-FP8`** | **0.900** | 5 | **0.923** | **0.32 / 0.39 s** | **0.55 s** |
+| Molmo2-8B | 0.895 | 4 | 0.913 | 0.52 / 0.60 s | |
+| `Qwen/Qwen3.6-27B-FP8` | 0.870 | 6 | 0.897 | 0.71 / 0.96 s | 1.73 s |
+
+- **The best accuracy and the lowest latency measured here, in the demo's own format.** Every reply was clean JSON with 0–1000 coordinates, and no thinking text: the demo's `enable_thinking: false` turns thinking off. 190 replies used `{"targets": [...]}` and 10 a bare list (some inside a code fence); `parse_vlm_targets` already accepts both.
+- **The Qwen3.6 format problem is gone.** Qwen3.6-35B-A3B (same size class, NVFP4 on spark1) lost 27 replies to format; Qwen 4 loses 5: four drop the opening quote of `"y"` (`y": 667`, invalid JSON) and one returns an empty list. 15 misses are parsed points outside the box.
+- **End to end:** `tests/smoke.py` passed against it, and the Sydney request (opera house, harbour bridge, red buoy) placed all three targets in 3D in 0.55 s.
+- Latencies are on the same GPU model but with a newer vLLM than the earlier gc1 rows (0.31), so the speed gap is partly the server version; the accuracy comparison is like for like.
+- Memory: 36.5 GiB of weights on the GPU, about 20 GB of host RAM for the n-gram table. It fits gc1 and spark1 (121 GB); it does not fit the Orin's 61 GB next to DA3.
+- Not changed in the demo: `setup-vlm.sh` still pins vLLM 0.31.0. Making Qwen 4 the default needs a released vLLM that loads it, plus a retest on spark1.
+
 ## Target depth: patch median vs whole object (2026-12-08, spark1)
 
 To-do L4: the demo reads a target's depth as the median of an 11×11 patch at the VLM point (`project_target_to_3d`). Near an edge, or on a thin object, the patch can pick up background depth. Test: `eval/target_depth_eval.py` on the saved RefCOCO points that hit their box (the 384 px demo runs). It compares the patch median with the median DA3 depth inside the object's COCO mask, both read through the demo's own depth path (`DemoRuntime.predict_depth`, sky masked; patch cut-off 0.15 m). The ratio is scale-free.
@@ -232,6 +249,8 @@ ENFORCE_EAGER=1 eval/serve.sh 2 8013 molmo2-8b allenai/Molmo2-8B --max-num-batch
 eval/serve.sh 0 8014 qwen3.6-35b-a3b-nvfp4 nvidia/Qwen3.6-35B-A3B-NVFP4 --gpu-memory-utilization 0.5   # spark1
 .venv/bin/python eval/vlm_eval.py --url http://127.0.0.1:8014/v1 --model qwen3.6-35b-a3b-nvfp4 --name qwen3.6-35b-a3b-nvfp4-spark1 --no-think
 CUDA_VISIBLE_DEVICES=3 .venv/bin/python eval/depth_eval.py --model da3        # or da3-gt-focal
+eval/serve.sh 1 8015 qwen4-35b-a3b-fp8 Qwen/Qwen4-35B-A3B-FP8   # gc1; .venv-vlm needs a vLLM main build (see the Qwen 4 section)
+.venv/bin/python eval/vlm_eval.py --url http://127.0.0.1:8015/v1 --model qwen4-35b-a3b-fp8 --name qwen4-35b-a3b-fp8 --no-think
 .venv/bin/python eval/target_depth_eval.py --points eval/results/vlm-molmo2-8b-384.json   # to-do L4, needs the RefCOCO sample
 uv venv --python 3.12 eval/.venv-calib && uv pip install --python eval/.venv-calib --torch-backend auto "torch<2.15" torchvision huggingface_hub git+https://github.com/cvg/GeoCalib git+https://github.com/javrtg/AnyCalib
 eval/.venv-calib/bin/python eval/fov_eval.py --model anycalib   # or geocalib; writes eval/results/fov-<model>.json
