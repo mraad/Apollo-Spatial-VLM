@@ -138,6 +138,21 @@ Setup notes for spark1:
 - FlashInfer JIT-compiles the NVFP4/FP8 GEMMs and the sampler. It needs a full CUDA toolkit: with the venv's pip nvcc wheels (13.5, newer than torch's 13.2 headers, and with no `lib64/libcudart.so`) every build failed. `eval/serve.sh` and `run-vlm.sh` now default `CUDA_HOME` to `/usr/local/cuda` when it exists (CUDA 13.0 on spark1).
 - Molmo2 needs `--max-num-batched-tokens 16384`, as on Orin.
 
+## Target depth: patch median vs whole object (2026-12-08, spark1)
+
+To-do L4: the demo reads a target's depth as the median of an 11×11 patch at the VLM point (`project_target_to_3d`). Near an edge, or on a thin object, the patch can pick up background depth. Test: `eval/target_depth_eval.py` on the saved RefCOCO points that hit their box (the 384 px demo runs). It compares the patch median with the median DA3 depth inside the object's COCO mask. The ratio is scale-free.
+
+| VLM points | Hits scored | Median gap | Gap > 5% | Gap > 10% | Gap > 25% |
+|---|---|---|---|---|---|
+| Molmo2-8B | 179 | 2.5% | 20% | 8.9% | **0.6%** (1) |
+| Qwen3.6-27B-FP8 | 174 | 2.0% | 26% | 14% | **8.0%** (14) |
+
+Findings:
+- **The typical target is fine:** half of all read-outs are within 2–2.5% of the whole-object median, well under the 8–30% model scale error.
+- **Large gaps come from Qwen points that miss the object inside its box.** Examples: "person on left" reads 6.0× the object depth, "left kid" 6.8×, "hand closest" 2.4×; the point is on the background. Molmo2 had one such case (1.28×).
+- **The mask median is not ground truth either:** for a large object (couch, car) the depth really varies across it, and gaps of 5–10% there are expected.
+- **Decision for to-do L5 (SAM 3 masks):** worth it only to catch the Qwen misses. A point prompt on a background pixel would segment the background, so it would need a text prompt (the label). Not started; Molmo2 already avoids most of these cases.
+
 ## CUDA graphs (2026-10-14)
 
 `run-vlm.sh` used to pass `--enforce-eager`. With CUDA graphs on the RTX PRO 6000 server, Qwen3.6-27B (demo prompt, 384 px) kept its accuracy and got faster:
@@ -188,6 +203,7 @@ ENFORCE_EAGER=1 eval/serve.sh 2 8013 molmo2-8b allenai/Molmo2-8B --max-num-batch
 eval/serve.sh 0 8014 qwen3.6-35b-a3b-nvfp4 nvidia/Qwen3.6-35B-A3B-NVFP4 --gpu-memory-utilization 0.5   # spark1
 .venv/bin/python eval/vlm_eval.py --url http://127.0.0.1:8014/v1 --model qwen3.6-35b-a3b-nvfp4 --name qwen3.6-35b-a3b-nvfp4-spark1 --no-think
 CUDA_VISIBLE_DEVICES=3 .venv/bin/python eval/depth_eval.py --model da3        # or da3-gt-focal
+.venv/bin/python eval/target_depth_eval.py --points eval/results/vlm-molmo2-8b-384.json   # to-do L4, needs the RefCOCO sample
 .venv/bin/python eval/depth_eval.py --rescore eval/results/depth-da3.json   # recompute a saved summary, no GPU
 uv venv --python 3.12 eval/.venv-moge && uv pip install --python eval/.venv-moge --torch-backend auto torch torchvision git+https://github.com/microsoft/MoGe.git
 CUDA_VISIBLE_DEVICES=3 eval/.venv-moge/bin/python eval/depth_eval.py --model moge3-l   # or moge3-g
