@@ -140,7 +140,7 @@ Setup notes for spark1:
 
 ## Target depth: patch median vs whole object (2026-12-08, spark1)
 
-To-do L4: the demo reads a target's depth as the median of an 11×11 patch at the VLM point (`project_target_to_3d`). Near an edge, or on a thin object, the patch can pick up background depth. Test: `eval/target_depth_eval.py` on the saved RefCOCO points that hit their box (the 384 px demo runs). It compares the patch median with the median DA3 depth inside the object's COCO mask. The ratio is scale-free.
+To-do L4: the demo reads a target's depth as the median of an 11×11 patch at the VLM point (`project_target_to_3d`). Near an edge, or on a thin object, the patch can pick up background depth. Test: `eval/target_depth_eval.py` on the saved RefCOCO points that hit their box (the 384 px demo runs). It compares the patch median with the median DA3 depth inside the object's COCO mask, both read through the demo's own depth path (`DemoRuntime.predict_depth`, sky masked; patch cut-off 0.15 m). The ratio is scale-free.
 
 | VLM points | Hits scored | Median gap | Gap > 5% | Gap > 10% | Gap > 25% |
 |---|---|---|---|---|---|
@@ -149,7 +149,7 @@ To-do L4: the demo reads a target's depth as the median of an 11×11 patch at th
 
 Findings:
 - **The typical target is fine:** half of all read-outs are within 2–2.5% of the whole-object median, well under the 8–30% model scale error.
-- **Large gaps come from Qwen points that miss the object inside its box.** Examples: "person on left" reads 6.0× the object depth, "left kid" 6.8×, "hand closest" 2.4×; the point is on the background. Molmo2 had one such case (1.28×).
+- **Large gaps come from Qwen points that miss the object inside its box.** Examples: "person on left" reads 6.1× the object depth, "left kid" 6.8×, "hand closest" 2.4×; the point is on the background. Molmo2 had one such case (1.28×).
 - **The mask median is not ground truth either:** for a large object (couch, car) the depth really varies across it, and gaps of 5–10% there are expected.
 - **Decision for to-do L5 (SAM 3 masks):** worth it only to catch the Qwen misses. A point prompt on a background pixel would segment the background, so it would need a text prompt (the label). Not started; Molmo2 already avoids most of these cases.
 
