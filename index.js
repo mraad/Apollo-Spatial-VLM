@@ -595,8 +595,12 @@ const MAX_POINTS = 50000;
     formData.append("prompt", promptValue);
     formData.append("depth_model", depthModelInput.value);
     formData.append("vlm", vlmInput.value);
-    // Send the reference only when both parts are set; an empty number field is not a valid float.
-    if (refLabelInput.value.trim() && refDistanceInput.value) {
+    // Both parts or neither; an empty number field is not a valid float.
+    if (Boolean(refLabelInput.value.trim()) !== Boolean(refDistanceInput.value)) {
+      setStatus("Known distance: enter both the target and its distance, or leave both empty.");
+      return;
+    }
+    if (refLabelInput.value.trim()) {
       formData.append("ref_label", refLabelInput.value.trim());
       formData.append("ref_distance_m", refDistanceInput.value);
     }

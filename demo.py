@@ -311,20 +311,24 @@ def annotate_targets(rgb: np.ndarray, targets: list[dict]) -> str:
     return image_base64(image)
 
 
-def reference_scale(targets_3d: list[dict], ref_label: str | None, ref_m: float | None) -> tuple[float, str | None]:
-    """Factor that makes the named target's camera distance equal ref_m, and a note when no rescale is possible."""
+def reference_scale(
+    targets_3d: list[dict], ref_label: str | None, ref_m: float | None
+) -> tuple[float | None, str | None]:
+    """Factor that makes the named target's camera distance equal ref_m (None if unused), and a note when rejected."""
     key = (ref_label or "").strip().lower()
+    if not key and ref_m is None:
+        return None, None
     if not key:
-        return 1.0, None
+        return None, "reference distance given without a reference target"
     if ref_m is None or not math.isfinite(ref_m) or ref_m <= 0:
-        return 1.0, "reference distance must be a positive number of metres"
+        return None, "reference distance must be a positive number of metres"
     labels = [t["label"].lower() for t in targets_3d]
     # Exact label first, else either contains the other ("door" vs "red door"); the first match wins.
     match = next((t for t, label in zip(targets_3d, labels) if label == key), None) or next(
         (t for t, label in zip(targets_3d, labels) if key in label or label in key), None
     )
     if match is None:
-        return 1.0, f"no placed target matches reference {ref_label.strip()!r}"
+        return None, f"no placed target matches reference {ref_label.strip()!r}"
     p = match["position"]
     return ref_m / math.hypot(p["x"], p["y"], p["z"]), None
 
@@ -496,7 +500,9 @@ class DemoRuntime:
 
         # One known distance fixes the model's scale error; every 3D coordinate is linear in depth.
         scale, scale_note = reference_scale(targets_3d, ref_label, ref_m)
-        if scale != 1.0:
+        if scale is not None and not (preview_mask & (metric_depth_m * scale <= 65504)).any():
+            scale, scale_note = None, "reference scale would put every depth beyond 65 km"
+        if scale is not None:
             metric_depth_m = metric_depth_m * scale
             preview_mask &= metric_depth_m <= 65504
             metric_depth_m = np.where(preview_mask, metric_depth_m, 0.0)
@@ -524,8 +530,8 @@ class DemoRuntime:
                 "focal_px": float(focal_px),
                 "fov_deg": float(used_fov_deg),
                 "fov_source": fov_source,
-                "scale_source": "model" if scale == 1.0 else "reference",
-                "scale_factor": scale,
+                "scale_source": "model" if scale is None else "reference",
+                "scale_factor": 1.0 if scale is None else scale,
                 "scale_note": scale_note,
                 "is_metric_model_output": True,
                 "prompt_used": prompt,

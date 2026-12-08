@@ -268,17 +268,23 @@ class ReferenceScaleTest(unittest.TestCase):
     def test_bad_or_unmatched_reference_leaves_scale_alone_with_a_note(self):
         targets = [{"label": "cup", "position": {"x": 0.0, "y": 0.0, "z": -2.0}}]
         self.assertEqual(reference_scale(targets, "cup", 3.0), (1.5, None))
-        self.assertEqual(reference_scale(targets, "", 3.0), (1.0, None))
+        self.assertEqual(reference_scale(targets, "cup", 2.0), (1.0, None))  # accepted, even though the factor is 1
+        self.assertEqual(reference_scale(targets, "", None), (None, None))
+        self.assertIn("without a reference target", reference_scale(targets, " ", 3.0)[1])
         for bad in (None, 0.0, -1.0, float("nan"), float("inf")):
             scale, note = reference_scale(targets, "cup", bad)
-            self.assertEqual(scale, 1.0)
+            self.assertIsNone(scale)
             self.assertIn("positive", note)
         scale, note = reference_scale(targets, "door", 3.0)
-        self.assertEqual(scale, 1.0)
+        self.assertIsNone(scale)
         self.assertIn("'door'", note)
         result = self._infer(ref_label="window", ref_m=3.0)
         self.assertEqual((result["meta"]["scale_source"], result["meta"]["scale_factor"]), ("model", 1.0))
         self.assertIn("window", result["meta"]["scale_note"])
+        # A factor that would overflow float16 everywhere keeps the model scale instead of failing.
+        result = self._infer(ref_label="door", ref_m=1e6)
+        self.assertEqual((result["meta"]["scale_source"], result["meta"]["scale_factor"]), ("model", 1.0))
+        self.assertIn("65 km", result["meta"]["scale_note"])
 
 
 if __name__ == "__main__":
