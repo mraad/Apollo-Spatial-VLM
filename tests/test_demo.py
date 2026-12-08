@@ -67,6 +67,8 @@ class ParseVlmTargetsTest(unittest.TestCase):
         self.assertEqual([(t["label"], t["x"], t["y"]) for t in parse_vlm_targets(fenced)], [("man front", 520, 600)])
         self.assertEqual(len(parse_vlm_targets('Here: [{"label": "cup", "x": 1, "y": 2}] done')), 1)
         self.assertEqual(parse_vlm_targets('[1, "x", null]'), [])
+        bracketed_prose = 'Targets [see below]: {"targets":[{"label":"cup","x":1,"y":2}]}'
+        self.assertEqual([t["label"] for t in parse_vlm_targets(bracketed_prose)], ["cup"])
 
     def test_malformed_output_means_no_targets(self):
         self.assertEqual(parse_vlm_targets('{"targets":[{"label":"red sauce","x":880,{'), [])

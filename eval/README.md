@@ -131,7 +131,7 @@ To-do L9. Same RefCOCO sample and demo prompt at 384 px as above, served by vLLM
 
 - **Molmo2-8B matches its gc1 result** (0.890 vs 0.895; 107 of 200 points identical). It is 3.6× slower than on the RTX PRO 6000 (0.52 s): a dense 8B bf16 model is limited by GB10's memory bandwidth.
 - **Qwen3.6-35B-A3B-NVFP4 is the fastest model measured here.** It is a mixture-of-experts model with ~3B active parameters, in NVFP4, which GB10 runs natively. When it answers in a usable form it is the most accurate (0.925 parsed).
-- **Format, not grounding, costs it accuracy.** It often answers with a bare list `[{"label", "x", "y"}]` instead of `{"targets": [...]}`; `parse_vlm_targets` now accepts that (accuracy 0.35 → 0.80). The remaining 27 misses give x/y as ranges or broken JSON.
+- **Format costs it more accuracy than grounding.** It often answers with a bare list `[{"label", "x", "y"}]` instead of `{"targets": [...]}`; `parse_vlm_targets` now accepts that (accuracy 0.35 → 0.80). Of the remaining 40 misses, 27 are still unparsed (x/y given as ranges, empty or nested `targets`, broken JSON) and 13 are parsed points outside the object's box.
 - For spark1: Qwen3.6-35B-A3B-NVFP4 for speed, Molmo2-8B for accuracy (`VLM_MODELS` offers both in the dropdown).
 
 Setup notes for spark1:
