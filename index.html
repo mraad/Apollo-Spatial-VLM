@@ -165,6 +165,23 @@
         display: none;
       }
 
+      /* Shown in the empty viewer; below the busy overlay (same z-index, earlier in the DOM). */
+      .viewer-hint {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        text-align: center;
+        color: var(--muted);
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .viewer-hint[hidden] {
+        display: none;
+      }
+
       .busy-card {
         display: flex;
         gap: 12px;
@@ -353,6 +370,7 @@
 
       <main class="viewer-wrap">
         <div id="viewer">
+          <div id="viewer-hint" class="viewer-hint">Upload an image and click Run Demo. The 3D view appears here: drag to orbit, scroll to zoom.</div>
           <div id="busy" class="busy" hidden>
             <div class="busy-card" role="status">
               <span class="spinner" aria-hidden="true"></span>
