@@ -28,7 +28,7 @@ def patch_median(depth: np.ndarray, x: float, y: float) -> float | None:
     h, w = depth.shape
     px, py = int(np.clip(x / 1000 * w, 0, w - 1)), int(np.clip(y / 1000 * h, 0, h - 1))
     patch = depth[max(0, py - 5):py + 6, max(0, px - 5):px + 6]
-    valid = patch[np.isfinite(patch) & (patch > 0)]
+    valid = patch[np.isfinite(patch) & (patch > 0.15)]
     return float(np.median(valid)) if valid.size else None
 
 
@@ -57,18 +57,20 @@ def main() -> None:
     parser.add_argument("--depth", choices=["da3", "moge3-l"], default="da3")
     args = parser.parse_args()
 
-    from depth_eval import DA3, MoGe3
+    sys.path.insert(0, str(REPO))
+    from demo import DemoRuntime
 
+    # The demo's own depth path: same resolution, model-masked (sky) pixels removed as in infer_image.
+    runtime = DemoRuntime(model_dir="depth-anything/DA3METRIC-LARGE", device="cuda", process_res=504)
     samples = {s["ref_id"]: s for s in json.loads((DATA / "refcoco_sample.json").read_text())}
-    model = DA3(gt_focal=False) if args.depth == "da3" else MoGe3("l")
 
     rows = []
     for rec in json.loads(args.points.read_text())["records"]:
         if not rec["hit"] or rec["point_0_1000"] is None:
             continue
         s = samples[rec["ref_id"]]
-        rgb = np.asarray(Image.open(DATA / s["image"]).convert("RGB"))
-        depth, _ = model(rgb, focal_px=None)
+        _, depth, invalid, *_ = runtime.predict_depth(args.depth, Image.open(DATA / s["image"]).convert("RGB"), None)
+        depth = np.where(invalid | ~np.isfinite(depth), 0.0, depth)
         x, y = rec["point_0_1000"]
         patch = patch_median(depth, x, y)
         whole = mask_median(depth, s["segmentation"], s["width"], s["height"])

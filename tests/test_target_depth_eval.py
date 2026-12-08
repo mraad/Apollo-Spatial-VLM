@@ -18,6 +18,12 @@ class TargetDepthTest(unittest.TestCase):
         self.assertEqual(patch_median(depth, 250, 500), 2.0)
         self.assertEqual(patch_median(depth, 505, 500), 10.0)  # 11 px patch straddles the edge: 5 left, 6 right
 
+    def test_patch_ignores_depths_the_demo_ignores(self):
+        depth = np.full((11, 11), 2.0)
+        depth.flat[:61] = 0.10  # majority below the demo's 0.15 m cut-off
+        self.assertEqual(patch_median(depth, 500, 500), 2.0)
+        self.assertIsNone(patch_median(np.full((11, 11), 0.10), 500, 500))  # the demo drops this target
+
     def test_gap_shares(self):
         stats = gap_stats([1.0, 1.06, 0.8, 1.3])
         self.assertEqual((stats["n"], stats["share_gap_over_0.05"], stats["share_gap_over_0.25"]), (4, 0.75, 0.25))
