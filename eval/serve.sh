@@ -16,6 +16,11 @@ if [ "${ENFORCE_EAGER:-0}" = "1" ]; then
   EAGER=(--enforce-eager)
 fi
 export PATH="$REPO_DIR/.venv-vlm/bin:$PATH"  # ninja, for vLLM's kernel compilation
+# FlashInfer JIT-compiles kernels (NVFP4/FP8 GEMMs, sampling) and needs a full CUDA toolkit; the venv's pip nvcc
+# wheels lack lib64/libcudart.so and can be newer than torch's CUDA headers. Prefer the system toolkit.
+if [ -z "${CUDA_HOME:-}" ] && [ -x /usr/local/cuda/bin/nvcc ]; then
+  export CUDA_HOME=/usr/local/cuda
+fi
 
 CUDA_VISIBLE_DEVICES="$GPU" HF_HUB_OFFLINE=1 exec "$REPO_DIR/.venv-vlm/bin/python" -m vllm.entrypoints.openai.api_server \
   --model "$MODEL" \
