@@ -120,6 +120,24 @@ Findings:
 - **Scale bias remains either way:** even with the right FOV, MoGe-3 reads 8–16% short on DIODE. A known-length anchor (to-do L3) corrects that regardless of where the FOV comes from.
 - **Demo behaviour is unchanged.** The demo keeps passing an EXIF FOV to MoGe: phone photos with EXIF are usually full frames, where this test saw a loss, but the evidence is one dataset against the paper's seven. Revisit if a second dataset agrees.
 
+## VLMs on the DGX Spark (2026-12-08, spark1)
+
+To-do L9. Same RefCOCO sample and demo prompt at 384 px as above, served by vLLM 0.31 on spark1 (GB10, 121 GB unified memory, `--gpu-memory-utilization` 0.4–0.5).
+
+| Model | Acc. 384 px | Unparsed | Parsed acc. | Latency (median) | Demo request, DA3 + 3 targets |
+|---|---|---|---|---|---|
+| Molmo2-8B (bf16) | 0.890 | 4 | 0.908 | 1.87 s | 2.0 s (1 target) |
+| `nvidia/Qwen3.6-35B-A3B-NVFP4` | 0.800 | 27 | **0.925** | **0.69 s** | **1.25–1.65 s** |
+
+- **Molmo2-8B matches its gc1 result** (0.890 vs 0.895; 107 of 200 points identical). It is 3.6× slower than on the RTX PRO 6000 (0.52 s): a dense 8B bf16 model is limited by GB10's memory bandwidth.
+- **Qwen3.6-35B-A3B-NVFP4 is the fastest model measured here.** It is a mixture-of-experts model with ~3B active parameters, in NVFP4, which GB10 runs natively. When it answers in a usable form it is the most accurate (0.925 parsed).
+- **Format, not grounding, costs it accuracy.** It often answers with a bare list `[{"label", "x", "y"}]` instead of `{"targets": [...]}`; `parse_vlm_targets` now accepts that (accuracy 0.35 → 0.80). The remaining 27 misses give x/y as ranges or broken JSON.
+- For spark1: Qwen3.6-35B-A3B-NVFP4 for speed, Molmo2-8B for accuracy (`VLM_MODELS` offers both in the dropdown).
+
+Setup notes for spark1:
+- FlashInfer JIT-compiles the NVFP4/FP8 GEMMs and the sampler. It needs a full CUDA toolkit: with the venv's pip nvcc wheels (13.5, newer than torch's 13.2 headers, and with no `lib64/libcudart.so`) every build failed. `eval/serve.sh` and `run-vlm.sh` now default `CUDA_HOME` to `/usr/local/cuda` when it exists (CUDA 13.0 on spark1).
+- Molmo2 needs `--max-num-batched-tokens 16384`, as on Orin.
+
 ## CUDA graphs (2026-10-14)
 
 `run-vlm.sh` used to pass `--enforce-eager`. With CUDA graphs on the RTX PRO 6000 server, Qwen3.6-27B (demo prompt, 384 px) kept its accuracy and got faster:
@@ -167,6 +185,8 @@ ENFORCE_EAGER=1 eval/serve.sh 1 8014 qwen3.6-27b Qwen/Qwen3.6-27B
 ENFORCE_EAGER=1 eval/serve.sh 2 8013 molmo2-8b allenai/Molmo2-8B --max-num-batched-tokens 16384
 .venv/bin/python eval/vlm_eval.py --url http://127.0.0.1:8014/v1 --model qwen3.6-27b --name qwen3.6-27b --no-think  # optionally add --prompt native and/or --max-dim 1024
 .venv/bin/python eval/vlm_eval.py --url http://127.0.0.1:8013/v1 --model molmo2-8b --name molmo2-8b --kind molmo
+eval/serve.sh 0 8014 qwen3.6-35b-a3b-nvfp4 nvidia/Qwen3.6-35B-A3B-NVFP4 --gpu-memory-utilization 0.5   # spark1
+.venv/bin/python eval/vlm_eval.py --url http://127.0.0.1:8014/v1 --model qwen3.6-35b-a3b-nvfp4 --name qwen3.6-35b-a3b-nvfp4-spark1 --no-think
 CUDA_VISIBLE_DEVICES=3 .venv/bin/python eval/depth_eval.py --model da3        # or da3-gt-focal
 .venv/bin/python eval/depth_eval.py --rescore eval/results/depth-da3.json   # recompute a saved summary, no GPU
 uv venv --python 3.12 eval/.venv-moge && uv pip install --python eval/.venv-moge --torch-backend auto torch torchvision git+https://github.com/microsoft/MoGe.git
