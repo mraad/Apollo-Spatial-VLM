@@ -22,6 +22,8 @@ const MAX_POINTS = 50000;
   const viewerEl = document.getElementById("viewer");
   const submitButton = document.getElementById("submit");
   const promptInput = document.getElementById("prompt");
+  const refLabelInput = document.getElementById("ref-label");
+  const refDistanceInput = document.getElementById("ref-distance");
   const splatsInput = document.getElementById("splats");
   const depthModelInput = document.getElementById("depth-model");
   const vlmInput = document.getElementById("vlm");
@@ -593,6 +595,11 @@ const MAX_POINTS = 50000;
     formData.append("prompt", promptValue);
     formData.append("depth_model", depthModelInput.value);
     formData.append("vlm", vlmInput.value);
+    // Send the reference only when both parts are set; an empty number field is not a valid float.
+    if (refLabelInput.value.trim() && refDistanceInput.value) {
+      formData.append("ref_label", refLabelInput.value.trim());
+      formData.append("ref_distance_m", refDistanceInput.value);
+    }
 
     startBusy(promptValue ? "Estimating depth and finding targets" : "Estimating depth");
     setStatus("Uploading image and running Depth Anything 3...");
@@ -640,6 +647,10 @@ const MAX_POINTS = 50000;
         `Rendered ${pointCount} points, ${splatNote} and ${targets.length} prompt targets` +
           (unplaced > 0 ? ` (${unplaced} more found in 2D but with no depth there)` : "") +
           `. Field of view ${Math.round(result.meta.fov_deg)}° (${fovSource}). ` +
+          (result.meta.scale_source === "reference"
+            ? `Depth scaled ×${result.meta.scale_factor.toFixed(3)} to the known distance. `
+            : "") +
+          (result.meta.scale_note ? `Not rescaled: ${result.meta.scale_note}. ` : "") +
           `Depth: ${result.meta.depth_model_label}` +
           (result.meta.vlm_model ? `, VLM: ${vlmLabel(result.meta.vlm_model)}.` : ".")
       );
